@@ -1,0 +1,37 @@
+# Niron Crystal: собственный многоплатформенный backend
+
+Приоритет P0: x86-64 (AMD64) и AArch64 (ARM64). Windows и Linux — основные ОС. P1: ARM32 A32/T32 и Cortex-M Thumb, затем дополнительные ОС. P2: RISC-V. Собственная Niron ISA — отдельное исследование.
+
+| Target | Формат | ABI | Этап |
+|---|---|---|---|
+| x86_64-linux | ELF64 | SysV AMD64 | P0 |
+| x86_64-windows | PE32+ | Microsoft x64 | P0 |
+| aarch64-linux | ELF64 | AAPCS64 / Linux | P0 |
+| aarch64-windows | PE32+ | Windows ARM64 | P0 |
+| aarch64-macos | Mach-O | Darwin ARM64 | P1 |
+| x86_64-macos | Mach-O | Darwin x64 | P1 |
+| armv7-linux | ELF32 | AAPCS32 | P1 |
+| thumbv7em-baremetal | ELF32/BIN | AAPCS32 + board | P1 |
+| riscv64-linux / riscv32-baremetal | ELF/BIN | RISC-V | P2 |
+
+Поддержка цели считается реализованной только после исполнения тестов на соответствующей ОС/устройстве или явно обозначенном эмуляторе. ARM32 и ARM64 — различные ISA; Cortex-M не исполняет произвольный A64.
+
+## Разделение
+
+Crystal IR → target legalization → instruction selection → register allocation → machine encoding → relocations/linking → executable format.
+
+- isa/: x86_64, aarch64, arm32, thumb, riscv — кодирование и ограничения инструкций.
+- abi/: sysv, windows_x64, aapcs64, windows_arm64, aapcs32, darwin — соглашения вызова, стек, регистры, unwind.
+- formats/: ELF, PE, Mach-O, raw — заголовки, секции, импорты, релокации.
+- platform/: Linux, Windows, macOS, baremetal — I/O, события, старт и завершение, таймеры, доступные устройства.
+- assembler/ и linker/: собственные инструменты.
+
+Необходимы отдельные параметры host (где работает компилятор) и target (для чего он создаёт программу). Одна ISA не означает одинаковые ABI. Для Windows использовать документированные системные API и импорт из системных DLL, а не нестабильные номера syscall. Для macOS учесть требования загрузчика и подписи; для bare metal нужны карта памяти, startup и таблица прерываний конкретной платы.
+
+Базовый x86-64 не требует AVX2/AVX-512; AArch64 не требует SVE. SIMD и расширения включаются по профилю цели или проверенному runtime dispatch. Не заменять float на fixed без разрешённой численной семантики.
+
+## Проверка
+
+Golden bytes, независимая дизассемблировка, граничные значения immediate и branch displacement, ABI-тесты, проверка секций/релокаций, выполнение контрольных программ, проверка статического бюджета и одинаковых результатов разных backend. Сторонние инструменты здесь являются тестовыми оракулами, не обязательными зависимостями компиляции.
+
+Документация: [Microsoft PE](https://learn.microsoft.com/en-us/windows/win32/debug/pe-format), [Windows x64 ABI](https://learn.microsoft.com/en-us/cpp/build/x64-calling-convention), [Windows ARM64 ABI](https://learn.microsoft.com/en-us/cpp/build/arm64-windows-abi-conventions), [Arm ABI](https://github.com/ARM-software/abi-aa).
