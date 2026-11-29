@@ -1,0 +1,63 @@
+"""External verification only; Python is not a Genesis dependency."""
+import hashlib
+import pathlib
+import subprocess
+import sys
+import tempfile
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+SEEDS = ROOT / "genesis" / "seed"
+EXPECTED = {
+    "x86_64-linux": (331, "83917d4fecf93de7c5447109fa97bdb5e4a667e40a4804dbe175bd662f5a3cb7"),
+    "aarch64-linux": (376, "f43507934d4a7772cc5f7ba89eb0f0c8ee656b2ea036c549052a7f0126841395"),
+    "x86_64-windows": (1536, "6093b2c2663feab20c26243a669e361c95228d3014b308665266382216085c20"),
+}
+
+
+def images():
+    result = {}
+    for target, (size, digest) in EXPECTED.items():
+        raw = bytes.fromhex((SEEDS / (target + ".hex")).read_text(encoding="ascii"))
+        assert len(raw) == size, target
+        assert hashlib.sha256(raw).hexdigest() == digest, target
+        result[target] = raw
+    return result
+
+
+def main():
+    target = sys.argv[1]
+    raw = images()
+    if target == "--hashes":
+        print("All seed hashes verified")
+        return
+    with tempfile.TemporaryDirectory() as directory:
+        path = pathlib.Path(directory) / ("seed.exe" if target.endswith("windows") else "seed")
+        path.write_bytes(raw[target])
+        path.chmod(0o755)
+
+        def check(data, code, output):
+            proc = subprocess.run([str(path)], input=data, capture_output=True, timeout=15)
+            assert (proc.returncode, proc.stdout) == (code, output), (data[:32], proc.returncode, proc.stdout[:32])
+
+        check(b"", 0, b"")
+        check(b"aB 12 # comment\r\n00 FF", 0, b"\xab\x12\x00\xff")
+        check(b"0 # comment\n1", 0, b"\x01")
+        check(b"# comment at EOF", 0, b"")
+        check(b"ff 0", 2, b"\xff")
+        check(b"0g", 2, b"")
+        check(bytes(range(256)).hex().encode(), 0, bytes(range(256)))
+        for byte in range(256):
+            check(bytes([byte]), 0 if byte in b" \t\n\v\f\r#" else 2, b"")
+        for other, image in raw.items():
+            check((SEEDS / (other + ".hex")).read_bytes(), 0, image)
+        clone = path.with_name("clone" + path.suffix)
+        with clone.open("wb") as stream:
+            subprocess.run([str(path)], input=raw[target].hex().encode(), stdout=stream, check=True, timeout=15)
+        clone.chmod(0o755)
+        assert clone.read_bytes() == raw[target]
+        subprocess.run([str(clone)], input=b"", check=True, timeout=15)
+    print(f"G0 passed: {target}")
+
+
+if __name__ == "__main__":
+    main()
