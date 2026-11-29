@@ -30,9 +30,11 @@ def main():
         assert source.count(b"!") + source.count(b"%") == 57
         current = assembler
         for generation in range(1, 4):
-            assert run(current, source) == (0, expected)
+            code, actual = run(current, source)
+            first_diff = next((i for i, (x, y) in enumerate(zip(actual, expected)) if x != y), None)
+            assert (code, actual) == (0, expected), (generation, code, len(actual), first_diff)
             current = folder / f"nas{generation}"
-            current.write_bytes(expected)
+            current.write_bytes(actual)
             current.chmod(0o755)
         cases = [
             (b"", 0, b""),
@@ -46,6 +48,7 @@ def main():
             (b"00 " * 21845, 0, b"\0" * 21845),
             (b" " * 65536, 0, b""),
             (b" " * 65537, 3, b""),
+            (b"@01" + b"%01" * 16384, 0, b"".join((-4 * (i + 1)).to_bytes(4, "little", signed=True) for i in range(16384))),
             (b"@01" + b"%01" * 16385, 3, b""),
             (b"0", 2, b""),
             (b"0g", 2, b""),
