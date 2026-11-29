@@ -21,3 +21,14 @@ jobs:
         with:
           python-version: '3.12'
       - run: python tests/test_seed.py ${{ matrix.target }}
+      - name: SEC reference semantics
+        run: python tests/test_sec.py
+      - name: G1a bootstrap
+        if: matrix.target == 'x86_64-linux'
+        run: python tests/test_g1.py
+      - name: G1a independent assembler audit
+        if: matrix.target == 'x86_64-linux'
+        run: |
+          as --64 -o /tmp/g1.o genesis/assembler/x86_64-linux.S
+          objcopy -O binary -j .text /tmp/g1.o /tmp/g1-audit
+          python -c "from pathlib import Path; assert Path('/tmp/g1-audit').read_bytes() == bytes.fromhex(Path('genesis/assembler/x86_64-linux.hex').read_text())"
