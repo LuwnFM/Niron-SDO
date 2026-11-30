@@ -3,6 +3,7 @@ import hashlib
 from pathlib import Path
 import subprocess as sp
 import tempfile
+import struct
 
 ROOT = Path(__file__).resolve().parents[1]
 G = ROOT / "genesis"
@@ -24,6 +25,31 @@ def materialize(path, data):
     path.write_bytes(data)
     path.chmod(0o755)
     return path
+
+
+def elf_text(path):
+    """Extract .text from the independent AArch64 assembler's ELF64 object."""
+    data = path.read_bytes()
+    assert data[:6] == b"\x7fELF\x02\x01"
+    shoff = struct.unpack_from("<Q", data, 40)[0]
+    entsize, count, names_index = struct.unpack_from("<HHH", data, 58)
+    assert entsize == 64 and 0 < count and names_index < count
+    assert shoff + count * entsize <= len(data)
+
+    def section(i):
+        name = struct.unpack_from("<I", data, shoff + i * entsize)[0]
+        offset, size = struct.unpack_from("<QQ", data, shoff + i * entsize + 24)
+        return name, offset, size
+
+    _, offset, size = section(names_index)
+    assert offset + size <= len(data)
+    names = data[offset:offset + size]
+    for i in range(count):
+        name, offset, size = section(i)
+        if names[name:name + 6] == b".text\0":
+            assert offset + size <= len(data)
+            return data[offset:offset + size]
+    raise AssertionError("missing .text")
 
 
 def verify_encodings(nas2, folder, arch):
@@ -62,7 +88,7 @@ def verify_encodings(nas2, folder, arch):
             sp.run(["objcopy", "-O", "binary", "-j", ".text", str(obj), str(raw)], check=True)
         else:
             sp.run(["clang", "--target=aarch64-linux-gnu", "-c", str(f), "-o", str(obj)], check=True)
-            sp.run(["ld.lld", "-m", "aarch64elf", "--oformat=binary", "-o", str(raw), str(obj)], check=True)
+            raw.write_bytes(elf_text(obj))
         actual = bytes.fromhex(execute(nas2, " ".join(source[start:start+500]).encode()).decode())
         assert actual == raw.read_bytes(), (arch, start)
     print(arch, len(source), "instruction encodings match oracle")
