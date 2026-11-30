@@ -9,7 +9,7 @@ import tempfile
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 SEEDS = ROOT / "genesis" / "seed"
 EXPECTED = {
-    "x86_64-linux": (255, "76be95247b43717457d453c18d6b5219c34839a42556da9349988a85a557ec61"),
+    "x86_64-linux": (250, "eb9f177e2a6cfb67a8fa728291050bd6f4af5752e5b7b0951b7e22ffc417efaf"),
     "aarch64-linux": (376, "f43507934d4a7772cc5f7ba89eb0f0c8ee656b2ea036c549052a7f0126841395"),
     "x86_64-windows": (1536, "6093b2c2663feab20c26243a669e361c95228d3014b308665266382216085c20"),
 }

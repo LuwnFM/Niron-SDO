@@ -24,6 +24,9 @@ jobs:
       - name: G0 Fast buffered decoder regression
         if: matrix.target == 'x86_64-linux'
         run: python tests/test_seed_fast.py
+      - name: G0 SIMD decoder lane checks
+        if: matrix.target == 'x86_64-linux'
+        run: python tests/test_seed_simd.py
       - name: SEC reference semantics
         run: python tests/test_sec.py
       - name: G1a bootstrap

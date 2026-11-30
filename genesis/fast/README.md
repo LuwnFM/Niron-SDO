@@ -1,10 +1,10 @@
 # Genesis G0 Fast
 
-Optional buffered Linux x86-64 HEX decoder. 344-byte ELF including
+Optional buffered Linux x86-64 HEX decoder. 319-byte ELF including
 120 bytes of headers. SHA-256:
-691939faf18833f64be719de055b71a7fa07e9b0a85dc36423417e1ae48fcfd6.
+7432a2cc718c5a24b08b5b8117c1cbda2a6a31ebcf2dcfbdb1b376179fd1ada2.
 
-The minimal trusted seed remains 255 bytes. It can materialize Fast
+The minimal trusted seed remains 250 bytes. It can materialize Fast
 directly from its HEX image; Fast reproduces either variant and other
 target images. NAS0 reproduction and independent .S audit are tested.
 No assembler, Python, libc, dynamic allocation or dynamic linker needed
@@ -33,7 +33,7 @@ chmod +x seed-fast
 cmp seed seed-rebuilt
 ```
 
-Local microbenchmark (subprocess pipe, verified equal bytes, wall-clock
+Historical microbenchmark (255/344-byte revisions) (subprocess pipe, verified equal bytes, wall-clock
 medians; 9 runs at 16 KiB, 5 at 1 MiB):
 
 | Decoded size | Minimal | Fast |
@@ -41,6 +41,6 @@ medians; 9 runs at 16 KiB, 5 at 1 MiB):
 | 16 KiB | 16.714 ms | 0.434 ms |
 | 1 MiB | 909.921 ms | 8.101 ms |
 
-Not a universal throughput guarantee. ARM64 and Windows Fast variants
+Not a universal throughput guarantee. The current Fast revision uses LODSB/STOSB and byte state operations. ARM64 and Windows Fast variants
 are not implemented. See tests/test_seed_fast.py for regressions and
 optional reproducible benchmark.

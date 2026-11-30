@@ -45,3 +45,7 @@ lowering, I/O, cold/warm runs; буферизовать G0 только с яв�
 ## G0 Fast (implemented)
 
 [Fast](../genesis/fast/README.md) is a 344-byte ELF with a fixed 4096-byte in-place buffer. The original 255-byte seed remains available. Local medians for identical decoded data: 16 KiB 16.714 -> 0.434 ms (9 runs), 1 MiB 909.921 -> 8.101 ms (5 runs). Subprocess wall clock including pipe I/O; no universal speedup claim. Finite successful I/O streams preserve output and syntax status; read-ahead and I/O failure interleaving differ. Run `python tests/test_seed_fast.py --benchmark` for reproducible measurements; Python is an independent test harness only.
+
+## Compact and SIMD revisions
+
+Minimal 250 B, Fast 319 B, SIMD 628 B. Fast and SIMD use the same fixed 4096-byte buffer. Local file-I/O medians (five runs, random data, exact decoded bytes): dense 1 MiB Fast 15.610 ms, SIMD 6.105 ms, GNU basenc 8.497 ms; formatted 1 MiB Fast 20.261 ms, SIMD 25.393 ms. These are environment-specific measurements, not guaranteed speedups. Keep Fast for formatted input, SIMD optional for dense input, Minimal for initial trust. All older measurements refer to their named revisions.

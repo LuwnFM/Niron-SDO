@@ -13,7 +13,7 @@ image:
 .quad 0,0x400000,0x400000,end-image,end-image,4096
 entry:
     sub rsp,4096
-    or ebx,-1
+    mov bl,-1
     xor ebp,ebp
 read_block:
     xor eax,eax
@@ -26,15 +26,14 @@ read_block:
     test eax,eax
     js io_error
     jz eof
-    mov r8,rsp
-    lea r9,[rsp+rax]
-    mov r10,rsp
+    lea r8,[rsp+rax]
+    mov rdi,rsp
+    cld
     xor r12d,r12d
 next_byte:
-    cmp r8,r9
+    cmp rsi,r8
     je flush
-    mov al,[r8]
-    inc r8
+    lodsb
     cmp al,10
     je newline
     test ebp,ebp
@@ -43,11 +42,10 @@ next_byte:
     je comment
     cmp al,32
     je next_byte
-    cmp al,9
-    jb invalid
-    cmp al,13
+    sub al,9
+    cmp al,4
     jbe next_byte
-    sub al,48
+    sub al,39
     cmp al,9
     jbe nibble
     sub al,17
@@ -56,16 +54,15 @@ next_byte:
     ja invalid
     add al,10
 nibble:
-    test ebx,ebx
+    test bl,bl
     jns low
-    movzx ebx,al
+    mov bl,al
     jmp next_byte
 low:
-    shl ebx,4
+    shl bl,4
     or al,bl
-    mov [r10],al
-    inc r10
-    or ebx,-1
+    stosb
+    mov bl,-1
     jmp next_byte
 newline:
     xor ebp,ebp
@@ -74,10 +71,10 @@ comment:
     inc ebp
     jmp next_byte
 invalid:
-    mov r12d,2
+    mov r12b,2
 flush:
     mov rsi,rsp
-    mov rdx,r10
+    mov rdx,rdi
     sub rdx,rsi
     jz flushed
 write_more:
@@ -98,13 +95,14 @@ flushed:
     jmp finish
 eof:
     xor edi,edi
-    test ebx,ebx
+    test bl,bl
     js finish
-    mov edi,2
+    mov dil,2
     jmp finish
 io_error:
-    mov edi,1
+    mov dil,1
 finish:
-    mov eax,60
+    xor eax,eax
+    mov al,60
     syscall
 end:

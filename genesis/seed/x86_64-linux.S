@@ -16,7 +16,7 @@ entry:
     mov rsi,rsp
     push 1
     pop rdx
-    or ebx,-1
+    mov bl,-1
     xor ebp,ebp
 read_byte:
     xor eax,eax
@@ -36,11 +36,10 @@ read_byte:
     je comment
     cmp al,32
     je read_byte
-    cmp al,9
-    jb invalid
-    cmp al,13
+    sub al,9
+    cmp al,4
     jbe read_byte
-    sub al,48
+    sub al,39
     cmp al,9
     jbe nibble
     sub al,17
@@ -49,15 +48,15 @@ read_byte:
     ja invalid
     add al,10
 nibble:
-    test ebx,ebx
+    test bl,bl
     jns low
-    movzx ebx,al
+    mov bl,al
     jmp read_byte
 low:
-    shl ebx,4
+    shl bl,4
     or al,bl
     mov [rsi],al
-    or ebx,-1
+    mov bl,-1
 write_byte:
     mov eax,edx
     mov edi,edx
@@ -74,7 +73,7 @@ comment:
     inc ebp
     jmp read_byte
 eof:
-    test ebx,ebx
+    test bl,bl
     jns invalid
     xor edi,edi
     jmp finish

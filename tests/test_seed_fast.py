@@ -20,8 +20,8 @@ def main():
         raw = images()
         seed = materialize(folder/"seed", raw["x86_64-linux"])
         binary = execute(seed, FAST.with_suffix(".hex").read_bytes())
-        assert len(binary) == 344
-        assert hashlib.sha256(binary).hexdigest() == "691939faf18833f64be719de055b71a7fa07e9b0a85dc36423417e1ae48fcfd6"
+        assert len(binary) == 319
+        assert hashlib.sha256(binary).hexdigest() == "7432a2cc718c5a24b08b5b8117c1cbda2a6a31ebcf2dcfbdb1b376179fd1ada2"
         nas0 = materialize(folder/"nas0", execute(seed, (ROOT/"genesis/assembler/x86_64-linux.hex").read_bytes()))
         assert execute(nas0, FAST.with_suffix(".nas0").read_bytes()) == binary
         sp.run(["as","--64","-o",str(folder/"audit.o"),str(FAST.with_suffix(".S"))],check=True)

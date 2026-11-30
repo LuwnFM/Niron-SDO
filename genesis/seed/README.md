@@ -6,7 +6,7 @@ The .hex files contain complete native executables, including ELF or PE headers.
 
 | Target | Bytes | SHA-256 | Initial validation |
 |---|---:|---|---|
-| x86_64-linux | 255 | 76be95247b43717457d453c18d6b5219c34839a42556da9349988a85a557ec61 | Executed locally, all 256 byte values and self reproduction |
+| x86_64-linux | 250 | eb9f177e2a6cfb67a8fa728291050bd6f4af5752e5b7b0951b7e22ffc417efaf | Executed locally, all 256 byte values and self reproduction |
 | aarch64-linux | 376 | f43507934d4a7772cc5f7ba89eb0f0c8ee656b2ea036c549052a7f0126841395 | Native Linux ARM64 CI |
 | x86_64-windows | 1536 | 6093b2c2663feab20c26243a669e361c95228d3014b308665266382216085c20 | Native Windows x64 CI |
 
@@ -38,6 +38,8 @@ ld.lld -m aarch64elf --oformat=binary -o arm-seed arm.o
 
 G1 next: seed assembles a small symbolic label/relocation assembler. Hex self-reproduction is only the first bootstrap gate, not self-hosting of the language.
 
-The compact x64 revision preserves the strict grammar, error statuses, EINTR retries, short-write rejection and self-materialization. Previous strict seed: 331 bytes. Current: 255 bytes (120 ELF headers, 135 instruction bytes). No overlapping ELF header fields or reliance on initial register values. See [size comparison and regression audit](../../docs/SIZE_COMPARISON.md).
+The compact x64 revision preserves the strict grammar, error statuses, EINTR retries, short-write rejection and self-materialization. Historical revisions: 331 and 255 bytes. Current: 250 bytes (120 ELF headers, 130 instruction bytes). No overlapping ELF header fields or reliance on initial register values. See [size comparison and regression audit](../../docs/SIZE_COMPARISON.md).
 
-For bulk decoding on Linux x86-64 use optional [G0 Fast](../fast/README.md), 344-byte image, 4096-byte fixed in-place buffer. Minimal G0 stays the trusted initial seed. The two variants differ in read-ahead/output timing, not the strict grammar.
+For bulk decoding on Linux x86-64 use optional [G0 Fast](../fast/README.md), 319-byte image, 4096-byte fixed in-place buffer. Minimal G0 stays the trusted initial seed. The two variants differ in read-ahead/output timing, not the strict grammar.
+
+Optional [SIMD](../simd/README.md) variant for dense HEX streams: 628 bytes, baseline SSE2.
