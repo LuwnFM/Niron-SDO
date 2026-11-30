@@ -16,6 +16,10 @@
 
 Поддержка цели считается реализованной только после исполнения тестов на соответствующей ОС/устройстве или явно обозначенном эмуляторе. ARM32 и ARM64 — различные ISA; Cortex-M не исполняет произвольный A64.
 
+## Текущая минимальная реализация
+
+[Crystal G1d.1](../crystal/formats/README.md) генерирует ELF64 для Linux x86-64/AArch64 и PE32+ для Windows x86-64, включая вычисляемые размеры секций и точку входа. Это ограниченный writer плоских исполняемых образов, не полноценный линковщик. Хост пока Linux x86-64. [NAS3](../genesis/nas3/README.md) поддерживает машинные операции чтения/записи 64-битных значений с base+offset. Нативный CI Windows использует Windows Server 2022; отдельная проверка Windows 10 ещё не проведена.
+
 ## Разделение
 
 Crystal IR → target legalization → instruction selection → register allocation → machine encoding → relocations/linking → executable format.

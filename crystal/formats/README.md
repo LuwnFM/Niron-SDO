@@ -59,5 +59,4 @@ CI transfers generated executables and runs them on ARM64 Linux and Windows.
 Only Linux x86-64 execution was locally available at implementation time.
 SHA-256: 772b9b993a151c30526b7310c08994ada3be17ef44eb4ea6f14364b6e7521069.
 
-Remaining G1d work: memory operands, full relocations (including ARM64
-branches), data segments, object linking and native hosts.
+The [NAS3 memory stage](../../genesis/nas3/README.md) adds base+offset loads/stores. Remaining work: full relocations (including ARM64 branches), data segments, object linking and native hosts.

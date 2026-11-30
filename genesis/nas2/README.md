@@ -47,5 +47,4 @@ Independent local oracle checks: 1856 x86-64 encodings and 5084 AArch64 encoding
 The AArch64 output is cross-encoding, not a native AArch64 host yet.
 SHA-256: b4c4641f80791f109c560d81ccc8d5f9ee2e22910c93d327421c59669a5e7d06.
 
-Next: memory operands, branches with AArch64 immediate fields, native ELF/PE
-generation, Windows/AArch64 hosts, Core frontend. No claims of completed G1.
+Subsequent stages: [NAS3 memory operands](../nas3/README.md) and [Crystal ELF/PE writer](../../crystal/formats/README.md). Still pending: AArch64 branch fields, Windows/AArch64 native assembler hosts, Core frontend. G1 is not complete.
