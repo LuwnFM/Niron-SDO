@@ -95,6 +95,9 @@ jobs:
       - name: Core T2 checked dynamic packed writes
         if: matrix.target == 'x86_64-linux'
         run: python tests/test_core_indexed_write.py --output /tmp/crystal-output
+      - name: Core V1 packed-byte causal conflicts
+        if: matrix.target == 'x86_64-linux'
+        run: python tests/test_core_verify_packed.py
       - name: Upload generated cross-target programs
         if: matrix.target == 'x86_64-linux'
         uses: actions/upload-artifact@v4
