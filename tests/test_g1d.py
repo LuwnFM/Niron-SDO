@@ -57,7 +57,10 @@ def verify_image(target, data, payload):
         assert u64(data, 112) == (65536 if arm else 4096)
         assert data[120:] == stub + payload
     else:
-        stub = bytes.fromhex("4883ec28 e80a000000 89c1 ff1527000100 0f0b")
+        size = 19 + len(payload)
+        rva = 0x1000 + ((size + 4095) & -4096)
+        stub = (bytes.fromhex("4883ec28 e80a000000 89c1 ff15") +
+                struct.pack("<I", rva + 0x38 - 0x1011) + bytes.fromhex("0f0b"))
         assert data[:2] == b"MZ" and u32(data, 0x3c) == 0x80
         assert data[0x80:0x84] == b"PE\0\0"
         assert struct.unpack_from("<H", data, 0x84)[0] == 0x8664
@@ -69,7 +72,13 @@ def verify_image(target, data, payload):
         assert imports == 512 + aligned and len(data) == imports + 512
         assert data[512:512+size] == stub + payload
         assert not any(data[512+size:imports])
-        assert u32(data, imports + 16) == 0x11038
+        assert u32(data, 0x1bc) == rva
+        assert u32(data, 0xd0) == rva + 0x1000
+        assert u32(data, 0x110) == rva and u32(data, 0x168) == rva + 0x38
+        assert u32(data, imports) == rva + 0x28
+        assert u32(data, imports + 12) == rva + 0x48
+        assert u32(data, imports + 16) == rva + 0x38
+        assert u64(data, imports + 40) == u64(data, imports + 56) == rva + 0x56
         assert data[imports+72:imports+85] == b"KERNEL32.dll\0"
         assert data[imports+88:imports+100] == b"ExitProcess\0"
 
@@ -83,8 +92,8 @@ def build(output):
         nas1 = materialize(folder / "nas1", execute(seed, (G / "nas1/x86_64-linux.hex").read_bytes()))
         nas2 = materialize(folder / "nas2", execute(seed, (G / "nas2/x86_64-linux.hex").read_bytes()))
         expected = execute(seed, (CR / "x86_64-linux.hex").read_bytes())
-        assert len(expected) == 2298
-        assert hashlib.sha256(expected).hexdigest() == "61950ba53f02a1a21517cd60a89320cb03d7ce11f2e585c87dd3b6abe9647dc9"
+        assert len(expected) == 2407
+        assert hashlib.sha256(expected).hexdigest() == "772b9b993a151c30526b7310c08994ada3be17ef44eb4ea6f14364b6e7521069"
 
         def assemble(data):
             return execute(nas0, execute(nas1, execute(nas2, data)))

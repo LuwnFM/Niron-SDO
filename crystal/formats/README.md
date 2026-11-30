@@ -1,6 +1,6 @@
 # Crystal format writer G1d.1
 
-Native Linux x86-64 packer, 2298-byte executable. Generates deterministic flat
+Native Linux x86-64 packer, 2407-byte executable. Generates deterministic flat
 ELF64 (x86-64/AArch64 Linux) or PE32+ (Windows x86-64) directly from a bounded
 raw payload. No external linker or compiler is required for generating output.
 This is a minimal executable writer, not a general object linker.
@@ -17,8 +17,7 @@ behavior. Windows stub reserves 32 bytes shadow space and aligns RSP.
 ELF: single RX PT_LOAD segment, fixed base 0x400000; program length computed
 from payload, 4 KiB alignment (x86) or 64 KiB (AArch64). PE: fixed preferred
 base 0x140000000, RX .text, RW .idata, 512-byte file alignment, 4 KiB section
-alignment, import table and IAT for Kernel32 ExitProcess. PE .text raw size,
-virtual size and .idata file offset are calculated from payload. Timestamp
+alignment, import table and IAT for Kernel32 ExitProcess. PE .text raw size, virtual size, .idata file offset and adjacent virtual RVA, image size, entry-stub call displacement and import addresses are calculated from payload. Timestamp
 zero. PE does not implement relocations/ASLR/unwind/TLS; Linux does not
 implement writable data or dynamic linking. No arbitrary symbols/imports or
 object linking yet. AArch64 Windows and native packer hosts other than Linux
@@ -58,7 +57,7 @@ initial image development used GNU as, which is not a bootstrap dependency.
 Independent tests: python tests/test_g1d.py on Linux x86-64; cross-platform
 CI transfers generated executables and runs them on ARM64 Linux and Windows.
 Only Linux x86-64 execution was locally available at implementation time.
-SHA-256: 61950ba53f02a1a21517cd60a89320cb03d7ce11f2e585c87dd3b6abe9647dc9.
+SHA-256: 772b9b993a151c30526b7310c08994ada3be17ef44eb4ea6f14364b6e7521069.
 
 Remaining G1d work: memory operands, full relocations (including ARM64
 branches), data segments, object linking and native hosts.

@@ -89,6 +89,15 @@ pe:
     rep movsb
     lea eax,[r13+rbx]
     mov [r15+0x190],eax
+    mov ebp,eax
+    add ebp,4095
+    and ebp,-4096
+    add ebp,0x1000
+    sub ebp,0x11000 # delta from template import RVA
+    add dword ptr [r15+0x1bc],ebp
+    add dword ptr [r15+0xd0],ebp
+    add dword ptr [r15+0x110],ebp
+    add dword ptr [r15+0x168],ebp
     add eax,511
     and eax,-512
     mov [r15+0x9c],eax
@@ -98,6 +107,12 @@ pe:
     mov rsi,r15
     mov edx,512
     call write_all
+    mov rsi,r14
+    mov rdi,r15
+    mov ecx,19
+    rep movsb
+    add dword ptr [r15+13],ebp
+    mov r14,r15
 body:
     mov rsi,r14
     mov rdx,rbx
@@ -113,6 +128,15 @@ body:
     lea rsi,[rip+zeros]
     call write_all
     lea rsi,[rip+imports]
+    mov rdi,r15
+    mov ecx,512
+    rep movsb
+    add dword ptr [r15],ebp
+    add dword ptr [r15+12],ebp
+    add dword ptr [r15+16],ebp
+    add dword ptr [r15+40],ebp
+    add dword ptr [r15+56],ebp
+    mov rsi,r15
     mov edx,512
     call write_all
 success:
