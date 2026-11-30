@@ -38,7 +38,7 @@ ld.lld -m aarch64elf --oformat=binary -o arm-seed arm.o
 
 G1 next: seed assembles a small symbolic label/relocation assembler. Hex self-reproduction is only the first bootstrap gate, not self-hosting of the language.
 
-The compact x64 revision preserves the strict grammar, error statuses, EINTR retries, short-write rejection and self-materialization. Historical revisions: 331 and 255 bytes. Current: 250 bytes (120 ELF headers, 130 instruction bytes). No overlapping ELF header fields or reliance on initial register values. See [size comparison and regression audit](../../docs/SIZE_COMPARISON.md).
+The compact x64 revision preserves the strict grammar, error statuses, EINTR retries, short-write rejection and self-materialization. Historical revisions: 331 and 255 bytes. Current: 250 bytes (120 ELF headers, 130 instruction bytes). No overlapping ELF header fields or reliance on initial register values. See [size comparison and regression audit](https://github.com/luwn-dev/Niron-SDO/blob/6304e7dbe319ae5abf6dd632a1b82aad2e31ca46/docs/SIZE_COMPARISON.md).
 
 For bulk decoding on Linux x86-64 use optional [G0 Fast](../fast/README.md), 319-byte image, 4096-byte fixed in-place buffer. Minimal G0 stays the trusted initial seed. The two variants differ in read-ahead/output timing, not the strict grammar.
 

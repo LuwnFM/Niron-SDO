@@ -1,48 +1,62 @@
-# Niron SDO
+<div align="center">
 
-**Spacetime Dataflow Ownership** — экспериментальный системный язык с конечной памятью, причинным временем и прямой генерацией машинного кода.
+# NIRON · SDO
 
-Niron объединяет типизированные данные, пространственное размещение, причинное владение и проверку ограничений в единой архитектуре 1D–8D → 0D.
+**Spacetime Dataflow Ownership**
 
-## Принципы
+Bounded memory, causal ownership and native machine-code generation.
 
-- Статический бюджет памяти, без кучи, сборщика мусора и сырых указателей в безопасном языке.
-- Индексы конкретных доменов, минимальная битовая ширина и упакованное хранение.
-- Частичный причинный порядок без обязательных глобальных тиков.
-- Стирание статических типов, типосостояний и доказательств после проверки.
-- Прямой машинный backend и воспроизводимый bootstrap без обязательного внешнего компилятора.
+[![CI](https://github.com/luwn-dev/Niron-SDO/actions/workflows/genesis.yml/badge.svg)](https://github.com/luwn-dev/Niron-SDO/actions/workflows/genesis.yml) · [Downloads](https://github.com/luwn-dev/Niron-SDO/releases) · [Русский](README.ru.md)
 
-## Краткая история разработки
+</div>
 
-| Этап | Результат |
+Niron SDO is a research language architecture (1D–8D → 0D) and experimental native toolchain. It is not yet a complete source-language compiler.
+
+## Principles
+
+- Finite, statically bounded memory; no heap, GC or raw pointers in safe IR.
+- Domain-specific indices, packed bit types and physical-byte ownership.
+- Partial causal order, without mandatory global ticks.
+- Erasure of verified static types, permissions and proof metadata; observable runtime state remains.
+- Verified lowering to native code without a mandatory external compiler.
+
+[Architecture and dimensional model](ARCHITECTURE.md).
+
+## Current tools
+
+| Component | Available functionality |
 |---|---|
-| G0–G1 | Минимальный и буферизированный seed, собственный ассемблер, метки, регистры, переходы и операции памяти |
-| Crystal | ELF/PE, статические области, релокации и потоковое размещение |
-| Core V0–V6 | Причинные сертификаты, конфликты физических байтов и ограниченный проверяемый lowering с владением несколькими топосами; split/merge и проверка ветвей (V4), причинное переиспользование представлений (V5), автоматическое размещение scratch-объектов (V6) |
-| Direct D0–D1 | Бинарный IR, прямое кодирование, регистровый кэш и ограниченный spill |
-| T0–T2 | Упаковка индексов и битовых типов, проверяемое чтение и запись |
-| SEC R0 | Нативная свёртка чистых константных выражений |
+| [Core V4](core/verify_split/README.md) | Structured ownership, split/merge and branch joins |
+| [Core V5](core/checked_alias/README.md) / [V6](core/causal_layout/README.md) | Checked causal reuse and bounded scratch layout |
+| [T0](core/packed/README.md), [T1](core/indexed_read/README.md), [T2](core/indexed_write/README.md) | Packed data, checked indexed reads/writes |
+| [R0](crystal/fold/README.md) / [D1](crystal/direct_reg/README.md) | Constant folding and closed u64 IR to x64/AArch64 code |
+| [Crystal B0/E0](crystal/binder/README.md) | Native D1 module emission and ELF binding |
+| [ELF stream](crystal/stream_elf/README.md), [layout](crystal/layout/README.md), [flat](crystal/formats/README.md), [static](crystal/static/README.md) | Native layout and executable format tools |
 
-Подробная история, размеры компонентов и границы реализации находятся в [CHANGELOG.md](CHANGELOG.md).
+Native tools run on Linux x86-64. The D1/Crystal ELF path targets Linux x64 and ARM64, both tested natively. Older flat/static PE writers target Windows x64; B0/E0 does not yet support PE. Windows ARM64 and native non-x64 compiler hosts remain incomplete.
 
-## Текущее состояние
+## Quick start: compile a binary IR expression
 
-Проект находится на стадии bootstrap и экспериментального семантического ядра. Полноценный frontend Niron, связанная проверка владения и типосостояний, общий линковщик и самохостинг ещё не реализованы. Примеры `.nir` демонстрируют проектируемый синтаксис.
+From a source checkout on Linux x64:
 
-Машинные стадии работают на Linux x86-64; генерация приложений поддерживает Linux x86-64/AArch64 и Windows x86-64. Начальный seed также доступен на этих трёх целях. Windows ARM64 — следующая целевая платформа. Python применяется только для независимых тестов и исследовательской модели SEC.
+```sh
+python3 -c "from pathlib import Path; Path('g0').write_bytes(bytes.fromhex(Path('genesis/seed/x86_64-linux.hex').read_text()))"
+chmod +x g0
+./g0 < examples/direct42-x64.ir.hex > expression.ir
+printf '\000\000\000\001\000\000\000\000' > budget.bin
+# RO length 1, RW length 0, BSS length 1, one RO byte
+printf '\001\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\001\000\000\000\000\000\000\000\000' > sections.bin
+sh crystal/binder/compile.sh ir x ./g0 expression.ir budget.bin sections.bin app
+./app
+echo $?
+```
 
-Начальный инструментарий доступен отдельно в [Niron Genesis](https://github.com/luwn-dev/Niron-Genesis). В составе Niron-SDO сохранена зафиксированная копия для автономной сборки.
+The example returns 42. The offline driver invokes native D1, E0, Genesis P2/P1/L1/L0, B0 and the streaming ELF writer. It publishes only after all stages succeed; shell and system file utilities remain trusted dependencies. Python is only an optional initial byte writer and independent test oracle.
 
-## Документация
+## Boundaries and reference
 
-- [Архитектурный манифест](ARCHITECTURE.md)
-- [Правила разработки](AGENTS.md)
-- [Технический указатель](docs/README.md)
+The current binary IR covers restricted subsets, not the full SDO ownership/type system. Core certificates are not yet universally bound to every emitted operation. A source frontend, integrated 1D–8D → 0D, general module/section linking, PE binder and self-hosting are pending. The .nir examples describe intended syntax, not accepted source programs.
 
-### Интеграция Genesis Fusion
+[Technical reference](docs/README.md) · [Architecture](ARCHITECTURE.md) · [Toolchain profiles](docs/TOOLCHAIN_PROFILES.md) · [Changelog](CHANGELOG.md) · [Roadmap](https://github.com/luwn-dev/.github/blob/main/ROADMAP.md).
 
-Экспериментальная связка D1 → P0/L1/L0 → Crystal streaming ELF проверяется в CI на реальном x64/AArch64 коде. Зафиксированная копия native Fusion независима от сети. Тестовый упаковщик модулей пока не является production emitter SDO.
-
-### Нативная сборка Crystal
-
-[Crystal B0/E0](crystal/binder/README.md) связывает проверенное D1-подмножество и нативные P2/P1/L1/L0 с потоковым ELF writer без Python в рабочем пути. Поддерживаются ELF64 x86-64/AArch64, фиксированный ABI caller, RX-релокации и RO/RW/BSS. Общий emitter 1D–8D → 0D и PE binder пока не реализованы.
+[Genesis](https://github.com/luwn-dev/Niron-Genesis) provides the standalone bootstrap and module tools; [Bootstrap](https://github.com/luwn-dev/Niron-Bootstrap) provides offline reproducibility. The pinned copy in genesis/ avoids a network dependency.
