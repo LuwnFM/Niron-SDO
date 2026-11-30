@@ -71,6 +71,9 @@ jobs:
       - name: G1d.4 conditional branch and comparison oracles
         if: matrix.target == 'x86_64-linux'
         run: python tests/test_g1d_branches.py --output /tmp/crystal-output
+      - name: G1d.5 native static image writer and ABS64
+        if: matrix.target == 'x86_64-linux'
+        run: python tests/test_g1d_static.py --output /tmp/crystal-output
       - name: Upload generated cross-target programs
         if: matrix.target == 'x86_64-linux'
         uses: actions/upload-artifact@v4

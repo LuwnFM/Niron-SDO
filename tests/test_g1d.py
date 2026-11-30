@@ -135,7 +135,13 @@ def main():
         loop = path.with_name(path.name.replace("return42", "loop42"))
         loop.chmod(0o755)
         assert run(loop) == (42, b"")
-        print(args.execute, "all three generated executables returned 42")
+        static = path.with_name(path.name.replace("return42", "static42"))
+        static.chmod(0o755)
+        assert run(static) == (42, b"")
+        zero = path.with_name(path.name.replace("return42", "bss0"))
+        zero.chmod(0o755)
+        assert run(zero) == (0, b"")
+        print(args.execute, "all five generated executables passed")
     elif args.output:
         build(args.output)
     else:
