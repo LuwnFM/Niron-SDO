@@ -42,3 +42,7 @@ Niron объединяет типизированные данные, прост
 ### Интеграция Genesis Fusion
 
 Экспериментальная связка D1 → P0/L1/L0 → Crystal streaming ELF проверяется в CI на реальном x64/AArch64 коде. Зафиксированная копия native Fusion независима от сети. Тестовый упаковщик модулей пока не является production emitter SDO.
+
+### Нативная сборка Crystal
+
+[Crystal B0/E0](crystal/binder/README.md) связывает проверенное D1-подмножество и нативные P2/P1/L1/L0 с потоковым ELF writer без Python в рабочем пути. Поддерживаются ELF64 x86-64/AArch64, фиксированный ABI caller, RX-релокации и RO/RW/BSS. Общий emitter 1D–8D → 0D и PE binder пока не реализованы.

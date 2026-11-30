@@ -25,4 +25,8 @@ fixture performance fix is also applied locally.
 
 ## Optional Fusion subset
 
-The P0, L1 and L0 directories in `genesis/fusion/` are copied byte-for-byte from reviewed standalone Genesis revision `6d5b0388b6781dcca756fa8042b961cf3f7f172b` (PR #3, CI run 46407787017). This is an additive pinned subset, not an update to the preceding default NAS snapshot. No network or submodule needed. `tests/test_crystal_fusion.py` verifies G0/NAS0 reproduction, independent source audit and actual Crystal execution. P1 remains upstream pending separate review.
+The P0, L1 and L0 directories in `genesis/fusion/` are copied byte-for-byte from reviewed standalone Genesis revision `6d5b0388b6781dcca756fa8042b961cf3f7f172b` (PR #3, CI run 46407787017). This is an additive pinned subset, not an update to the preceding default NAS snapshot. No network or submodule needed. `tests/test_crystal_fusion.py` verifies G0/NAS0 reproduction, independent source audit and actual Crystal execution. P1/P2 are imported separately below.
+
+## Native index construction subset
+
+The `genesis/fusion/producer/indexed/` and `sort/` directories are pinned to standalone Genesis revision `4ad77572d8886bf023119edeefc92a513e475223` (PR #5, CI run 46411929279). P0/L1/L0 and the default NAS snapshot are unchanged. The native Binder regression audits canonical HEX/NAS0 and independent assembly for both index stages, with offline composition in `crystal/binder/compile.sh`.

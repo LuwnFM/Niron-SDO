@@ -22,3 +22,5 @@ RW базы и проверки успешных exit status. Не считат�
 Standalone Genesis minimum chain (G0 250 + NAS0 827 + NAS1 1344 + NAS2 1443 + NAS3 1213) = 5077 B. Fast 319 B and SIMD 628 B are optional replacements for bulk materialization; archived seeds are not required. The vendored snapshot is documented in genesis/UPSTREAM.md.
 
 Experimental integration fixture: D1 1040 + P0 952 + L1 1219 + L0 937 + Stream ELF 1396 = 5544 B of native tool images, excluding seed and test harness. The fixture proves composition with existing native code and ELF stages, not yet a production compiler or standalone driver. See docs/CRYSTAL.md.
+
+Native D1 named-module profile: D1 1040 + B0/E0 1816 + P2 1295 + P1 1050 + L1 1219 + L0 937 + Stream ELF 1396 = 8753 B of native tool images (excluding G0 and shell). B0/E0 is invoked twice but counted once. Named machine modules can skip D1 (7713 B). The offline driver requires shell/GNU file utilities, not Python, and stages output on disk. These are restricted Linux ELF profiles, not the complete SDO compiler or a total runtime memory measurement.
