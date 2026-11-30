@@ -11,7 +11,7 @@ rejects invalid input and dangling nibbles, retries EINTR and checks errors.
 Neither uses a heap. No claim of a world record or identical functionality.
 Other compact systems include [SectorC](https://github.com/xorvoid/sectorc)
 and [sectorforth](https://github.com/cesarblum/sectorforth), both 512-byte
-boot sectors, and [punycc](https://github.com/ryanwoodsmall/punycc) (different
+boot sectors, and [punycc](https://github.com/bobbl/punycc) (different
 language and trust model). Niron is not yet a full self-hosting language.
 
 ## Independent regression audit (Linux x86-64)
@@ -31,3 +31,36 @@ across read/write. It uses only explicitly initialized state registers.
 No changes to ARM64 or Windows seed. No performance claim.
 New CI regressions test parser contexts, random streams, long streams,
 and real /dev/full write failure; the full Genesis suite tests bootstrap.
+
+## Native toolchain comparison (2026-11-30)
+
+Measurement convention: sum uncompressed native executable images for a
+named host, including executable headers; exclude source, test fixtures,
+OS, external dependencies and runtime RAM. Alternatives are counted if
+listed. Published competitor sizes are not locally reproduced.
+
+| Project / scope | Bytes | Qualification |
+|---|---:|---|
+| Helix first five bootstrap rungs | 4423 | hex0/hex1/hex2/catm/M0 |
+| Niron G0+NAS0–NAS3 | 5082 | Linux x64 host, two ISA encoders |
+| PunyCC x86-to-x86 | 7394 | x86-32, self-compiling C subset |
+| Niron before V2, 17 images | 18317 | All x86-64 Linux host stages |
+| Niron after V2, 18 images | 19347 | Includes alternative D0/D1 and ELF writers |
+| Helix first six rungs | 22399 | Includes cc_amd64 |
+| PunyCC five x86-host target variants | 37841 | 7214+7394+7391+8070+7772, includes wasm target |
+| Helix nine rungs | 983819 | Includes self-hosting compiler (698392 B) |
+
+Sources: [Helix trust chain](https://299bytes.com/trust-chain/),
+[PunyCC size matrix](https://github.com/bobbl/punycc),
+[paraforth](https://github.com/mkicjn/paraforth) (sub-1KB native kernel,
+additional language source loaded on startup, no self-emitted executable),
+[libforth](https://howerj.github.io/libforth/readme.htm) (~50 KB stripped
+static interpreter), [TinyCC](https://bellard.org/tcc/) (historical ~100 KB
+x86 integrated compiler), [Mucc](https://dom-yan.github.io/Mucc/) (several
+MB, full integrated C toolchain). PunyCC omits type checking, linker,
+preprocessor and standard library. Helix reports completed self-hosting;
+Niron does not yet have a general source compiler or complete SDO safety
+proofs. Neither a record nor a functional equivalence claim is justified.
+The comparable size target is a full verified Core compiler plus required
+backend and bootstrap, measured after self-hosting; use per-host target
+variants, shared code and independent reproducibility tests.

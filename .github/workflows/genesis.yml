@@ -98,6 +98,9 @@ jobs:
       - name: Core V1 packed-byte causal conflicts
         if: matrix.target == 'x86_64-linux'
         run: python tests/test_core_verify_packed.py
+      - name: Core V2 checked plan native lowering
+        if: matrix.target == 'x86_64-linux'
+        run: python tests/test_core_checked_plan.py
       - name: Upload generated cross-target programs
         if: matrix.target == 'x86_64-linux'
         uses: actions/upload-artifact@v4
