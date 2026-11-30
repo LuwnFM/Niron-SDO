@@ -98,3 +98,7 @@ saturation and e-graphs (Tate et al.; Willsey et al.), value prediction
 (Lipasti et al.), instruction reuse (Sodani and Sohi), silent stores and
 hardware resource sharing. SEC is a proposed composition under SDO invariants,
 not a claim that its constituent mechanisms are new.
+
+## Нативный R0
+
+[Crystal Fold](../crystal/fold/README.md) реализует R0 для закрытого чистого u64 IR D0/D1: compile-time evaluation, no runtime expression metadata, обязательная валидация входа. Python reference остаётся независимой моделью более широких R1/R2/R3 и тестовым оракулом, не зависимостью нативного backend.

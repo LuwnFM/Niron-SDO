@@ -86,6 +86,9 @@ jobs:
       - name: Crystal Direct D1 register cache and spill
         if: matrix.target == 'x86_64-linux'
         run: python tests/test_crystal_direct_reg.py --output /tmp/crystal-output
+      - name: Core T0 packed types and Crystal R0 fold
+        if: matrix.target == 'x86_64-linux'
+        run: python tests/test_crystal_typed.py --output /tmp/crystal-output
       - name: Upload generated cross-target programs
         if: matrix.target == 'x86_64-linux'
         uses: actions/upload-artifact@v4
@@ -120,3 +123,5 @@ jobs:
         run: python tests/test_crystal_direct.py --output crystal-output --execute ${{ matrix.target }}
       - name: Crystal Direct D1 native execution
         run: python tests/test_crystal_direct_reg.py --output crystal-output --execute ${{ matrix.target }}
+      - name: Core T0 and Crystal R0 native execution
+        run: python tests/test_crystal_typed.py --output crystal-output --execute ${{ matrix.target }}
