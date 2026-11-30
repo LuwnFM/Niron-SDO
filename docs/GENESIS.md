@@ -34,3 +34,5 @@ G0 не требует написания всего компилятора вр
 Core T1 (670 B): первый прямой динамический packed read с проверкой домена, размера и внешнего индекса. Общая привязка topos/ownership к IR остаётся следующим этапом. [Правила разработки](../AGENTS.md).
 
 Optional G0 Fast: 344 B Linux x86-64, fixed 4096-byte in-place buffer; initial trusted G0 remains 255 B. Use Fast for bulk materialization after bootstrap. See genesis/fast/README.md for the I/O contract.
+
+Standalone upstream: [Niron Genesis](https://github.com/LuwnFM/Niron-Genesis). Current Minimal 250 B, Fast 319 B, optional SSE2 SIMD 628 B (Linux x64). The 331/255-byte historical seeds remain in upstream history/. Pinned vendor policy: [genesis/UPSTREAM.md](../genesis/UPSTREAM.md).

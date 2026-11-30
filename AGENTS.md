@@ -69,3 +69,5 @@
 Для packed write/lens disjointness проверять физические единицы доступа, а не только логические индексы: разные элементы могут делить один байт. T2 — неатомарный RMW; требуется исключительное владение всеми затронутыми байтами или отдельное доказанное atomic lowering.
 
 При переносе ранних семантических алгоритмов не включать обязательные тики, глобальные фазы, tick-based memory reuse, runtime-дескрипторы эпох или исходные Rust/C99 backend. Адаптация выполняется в собственном IR и нативном инструментарии; см. docs/PROTOTYPE_PORT.md.
+
+Genesis maintains a standalone upstream repository. Import pinned reviewed revisions into genesis/ without mandatory network access or submodule initialization; compare native source/image blobs and rerun full CI. Historical decoder images stay in upstream history/.

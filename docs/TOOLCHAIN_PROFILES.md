@@ -18,3 +18,5 @@ RW базы и проверки успешных exit status. Не считат�
 подаёт V5 тот же протокол; V0/V1/V2/V3/V4 остаются тестовыми/отдельными
 реализациями. V4 пока нельзя заменить V5: split/merge и ветвление
 не интегрированы. Не удалять старые инструменты до полного паритета.
+
+Standalone Genesis minimum chain (G0 250 + NAS0 827 + NAS1 1344 + NAS2 1443 + NAS3 1213) = 5077 B. Fast 319 B and SIMD 628 B are optional replacements for bulk materialization; archived seeds are not required. The vendored snapshot is documented in genesis/UPSTREAM.md.

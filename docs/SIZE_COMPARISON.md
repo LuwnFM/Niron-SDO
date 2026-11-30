@@ -64,3 +64,7 @@ proofs. Neither a record nor a functional equivalence claim is justified.
 The comparable size target is a full verified Core compiler plus required
 backend and bootstrap, measured after self-hosting; use per-host target
 variants, shared code and independent reproducibility tests.
+
+## Current decoder revision
+
+Minimal 250 B, Fast 319 B and optional SSE2 SIMD 628 B. Historical comparisons above retain their original revision numbers. The standalone [Genesis benchmark](https://github.com/LuwnFM/Niron-Genesis/blob/main/docs/BENCHMARKS.md) records measured performance against Stage0 and GNU basenc. Minimal plus NAS0–NAS3 is now 5077 B, excluding optional decoder variants. No world-record or universal speed claim.
