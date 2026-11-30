@@ -2,8 +2,9 @@
 
 Spacetime Dataflow Ownership — экспериментальный системный язык с конечной памятью, причинным временем и самохостингом.
 
-**Статус:** спецификация, Genesis G0/G1a/G1b/G1c/G1d.1/G1d.2/G1d.3/G1d.4/G1d.5/G1d.6a-b и эталонная модель SEC, Core V0 (ограниченный причинный сертификат), Crystal Direct D0/D1 (бинарный IR → машинный код, регистровый cache), T0 packed types и R0 fold; полноценный компилятор ещё не реализован.
+**Статус:** спецификация, Genesis G0/G1a/G1b/G1c/G1d.1/G1d.2/G1d.3/G1d.4/G1d.5/G1d.6a-b и эталонная модель SEC, Core V0 (ограниченный причинный сертификат), Crystal Direct D0/D1 (бинарный IR → машинный код, регистровый cache), T0 packed types, T1 checked indexed read и R0 fold; полноценный компилятор ещё не реализован.
 
+- [Обязательные правила разработки](AGENTS.md)
 - [Архитектура 1D–8D → 0D](ARCHITECTURE.md)
 - [Genesis: bootstrap и самохостинг](docs/GENESIS.md)
 - [Crystal: платформы и машинный backend](docs/CRYSTAL.md)
@@ -23,6 +24,7 @@ Spacetime Dataflow Ownership — экспериментальный систем
 - [Crystal Direct D1: регистры и ограниченный spill](crystal/direct_reg/README.md)
 - [Аудит No-Raw-Pointers, индексов и erasure](docs/INDEX_ERASURE.md)
 - [Core T0: упакованные типизированные индексы](core/packed/README.md)
+- [Core T1: проверяемое динамическое чтение упакованного топоса](core/indexed_read/README.md)
 - [Crystal R0: нативная свёртка констант](crystal/fold/README.md)
 - [SEC: пространственно-временные классы эквивалентности](docs/SEC.md)
 - [Пример SEC](examples/semantic_resonance.nir)

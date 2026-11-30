@@ -89,6 +89,9 @@ jobs:
       - name: Core T0 packed types and Crystal R0 fold
         if: matrix.target == 'x86_64-linux'
         run: python tests/test_crystal_typed.py --output /tmp/crystal-output
+      - name: Core T1 checked dynamic packed reads
+        if: matrix.target == 'x86_64-linux'
+        run: python tests/test_core_indexed.py --output /tmp/crystal-output
       - name: Upload generated cross-target programs
         if: matrix.target == 'x86_64-linux'
         uses: actions/upload-artifact@v4
@@ -125,3 +128,5 @@ jobs:
         run: python tests/test_crystal_direct_reg.py --output crystal-output --execute ${{ matrix.target }}
       - name: Core T0 and Crystal R0 native execution
         run: python tests/test_crystal_typed.py --output crystal-output --execute ${{ matrix.target }}
+      - name: Core T1 native indexed reads
+        run: python tests/test_core_indexed.py --output crystal-output --execute ${{ matrix.target }}
