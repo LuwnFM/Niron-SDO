@@ -60,3 +60,7 @@ The current binary IR covers restricted subsets, not the full SDO ownership/type
 [Technical reference](docs/README.md) · [Architecture](ARCHITECTURE.md) · [Toolchain profiles](docs/TOOLCHAIN_PROFILES.md) · [Changelog](CHANGELOG.md) · [Roadmap](https://github.com/luwn-dev/.github/blob/main/ROADMAP.md).
 
 [Genesis](https://github.com/luwn-dev/Niron-Genesis) provides the standalone bootstrap and module tools; [Bootstrap](https://github.com/luwn-dev/Niron-Bootstrap) provides offline reproducibility. The pinned copy in genesis/ avoids a network dependency.
+
+## License
+
+[Apache License 2.0](LICENSE). The pinned Genesis code is distributed under the same license ([copy](genesis/LICENSE)); this license overlay does not change the pinned machine sources.
