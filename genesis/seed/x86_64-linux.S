@@ -1,4 +1,4 @@
-/* Flat ELF64; external assembler only for independent audit. */
+/* Compact strict G0; same stdin/stdout grammar and status as original. */
 .intel_syntax noprefix
 .text
 image:
@@ -6,35 +6,32 @@ image:
 .zero 8
 .short 2,62
 .long 1
-.quad 0x400000 + entry-image, ph-image, 0
+.quad 0x400000+entry-image,64,0
 .long 0
 .short 64,56,1,0,0,0
-ph:
 .long 1,5
 .quad 0,0x400000,0x400000,end-image,end-image,4096
 entry:
-    sub rsp,16
-    mov r12d,-1
-    xor r13d,r13d
+    push rax
+    mov rsi,rsp
+    push 1
+    pop rdx
+    or ebx,-1
+    xor ebp,ebp
 read_byte:
     xor eax,eax
     xor edi,edi
-    mov rsi,rsp
-    mov edx,1
     syscall
-    cmp rax,-4
+    cmp eax,-4
     je read_byte
-    test rax,rax
+    test eax,eax
     js io_error
     jz eof
-    movzx eax,byte ptr [rsp]
-    test r13d,r13d
-    jz normal
+    mov al,[rsi]
     cmp al,10
-    jne read_byte
-    xor r13d,r13d
-    jmp read_byte
-normal:
+    je newline
+    test ebp,ebp
+    jnz read_byte
     cmp al,35
     je comment
     cmp al,32
@@ -43,51 +40,52 @@ normal:
     jb invalid
     cmp al,13
     jbe read_byte
-    sub eax,48
-    cmp eax,9
+    sub al,48
+    cmp al,9
     jbe nibble
-    movzx eax,byte ptr [rsp]
-    or eax,32
-    sub eax,97
-    cmp eax,5
+    sub al,17
+    and al,0xdf
+    cmp al,5
     ja invalid
-    add eax,10
-    jmp nibble
-comment:
-    mov r13d,1
-    jmp read_byte
+    add al,10
 nibble:
-    cmp r12d,-1
-    jne low
-    mov r12d,eax
+    test ebx,ebx
+    jns low
+    movzx ebx,al
     jmp read_byte
 low:
-    shl r12d,4
-    or eax,r12d
-    mov byte ptr [rsp],al
-    mov r12d,-1
+    shl ebx,4
+    or al,bl
+    mov [rsi],al
+    or ebx,-1
 write_byte:
-    mov eax,1
-    mov edi,1
-    mov rsi,rsp
-    mov edx,1
+    mov eax,edx
+    mov edi,edx
     syscall
-    cmp rax,-4
+    cmp eax,-4
     je write_byte
-    cmp rax,1
+    cmp eax,edx
     jne io_error
     jmp read_byte
+newline:
+    xor ebp,ebp
+    jmp read_byte
+comment:
+    inc ebp
+    jmp read_byte
 eof:
-    cmp r12d,-1
-    jne invalid
+    test ebx,ebx
+    jns invalid
     xor edi,edi
     jmp finish
 io_error:
-    mov edi,1
+    mov edi,edx
     jmp finish
 invalid:
-    mov edi,2
+    push 2
+    pop rdi
 finish:
-    mov eax,60
+    push 60
+    pop rax
     syscall
 end:
