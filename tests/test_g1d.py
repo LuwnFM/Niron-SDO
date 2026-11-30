@@ -1,0 +1,132 @@
+"""Crystal flat executable writer and cross-target execution tests."""
+import argparse
+import hashlib
+from pathlib import Path
+import struct
+import subprocess as sp
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[1]
+G = ROOT / "genesis"
+CR = ROOT / "crystal/formats"
+TARGETS = {
+    "x86_64-linux": (b"x", "x64", "return42-x86_64-linux"),
+    "aarch64-linux": (b"a", "a64", "return42-aarch64-linux"),
+    "x86_64-windows": (b"w", "x64", "return42-x86_64-windows.exe"),
+}
+
+
+def run(path, data=b""):
+    proc = sp.run([str(path.resolve())], input=data, capture_output=True, timeout=15)
+    return proc.returncode, proc.stdout
+
+
+def execute(path, data):
+    code, output = run(path, data)
+    assert code == 0, (path, code)
+    return output
+
+
+def materialize(path, data):
+    path.write_bytes(data)
+    path.chmod(0o755)
+    return path
+
+
+def hex_image(path):
+    return bytes.fromhex(path.read_text(encoding="ascii"))
+
+
+def u32(data, offset):
+    return struct.unpack_from("<I", data, offset)[0]
+
+
+def u64(data, offset):
+    return struct.unpack_from("<Q", data, offset)[0]
+
+
+def verify_image(target, data, payload):
+    if target.endswith("linux"):
+        arm = target.startswith("aarch64")
+        stub = bytes.fromhex("03000094 a80b80d2 010000d4" if arm else
+                             "e809000000 89c7 b83c000000 0f05")
+        assert data[:6] == b"\x7fELF\x02\x01"
+        assert struct.unpack_from("<H", data, 18)[0] == (183 if arm else 62)
+        assert u64(data, 24) == 0x400078 and u64(data, 32) == 64
+        assert u64(data, 96) == u64(data, 104) == len(data)
+        assert u64(data, 112) == (65536 if arm else 4096)
+        assert data[120:] == stub + payload
+    else:
+        stub = bytes.fromhex("4883ec28 e80a000000 89c1 ff1527000100 0f0b")
+        assert data[:2] == b"MZ" and u32(data, 0x3c) == 0x80
+        assert data[0x80:0x84] == b"PE\0\0"
+        assert struct.unpack_from("<H", data, 0x84)[0] == 0x8664
+        size = len(stub) + len(payload)
+        aligned = (size + 511) & -512
+        assert u32(data, 0x190) == size and u32(data, 0x198) == aligned
+        assert u32(data, 0x9c) == aligned
+        imports = u32(data, 0x1c4)
+        assert imports == 512 + aligned and len(data) == imports + 512
+        assert data[512:512+size] == stub + payload
+        assert not any(data[512+size:imports])
+        assert u32(data, imports + 16) == 0x11038
+        assert data[imports+72:imports+85] == b"KERNEL32.dll\0"
+        assert data[imports+88:imports+100] == b"ExitProcess\0"
+
+
+def build(output):
+    output.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory() as temp:
+        folder = Path(temp)
+        seed = materialize(folder / "seed", hex_image(G / "seed/x86_64-linux.hex"))
+        nas0 = materialize(folder / "nas0", execute(seed, (G / "assembler/x86_64-linux.hex").read_bytes()))
+        nas1 = materialize(folder / "nas1", execute(seed, (G / "nas1/x86_64-linux.hex").read_bytes()))
+        nas2 = materialize(folder / "nas2", execute(seed, (G / "nas2/x86_64-linux.hex").read_bytes()))
+        expected = execute(seed, (CR / "x86_64-linux.hex").read_bytes())
+        assert len(expected) == 2298
+        assert hashlib.sha256(expected).hexdigest() == "61950ba53f02a1a21517cd60a89320cb03d7ce11f2e585c87dd3b6abe9647dc9"
+
+        def assemble(data):
+            return execute(nas0, execute(nas1, execute(nas2, data)))
+
+        actual = assemble((CR / "x86_64-linux.nas2").read_bytes())
+        assert actual == expected
+        packer = materialize(folder / "crystal-pack", actual)
+        for data, code in ((b"", 2), (b"x", 2), (b"q\xc3", 2),
+                           (b"a\x00", 2), (b"w" + b"\xc3"*65501, 3),
+                           (b"x" + b"\xc3"*65501, 3)):
+            assert run(packer, data) == (code, b""), (len(data), code)
+        for target, (mode, arch, name) in TARGETS.items():
+            payload = assemble((ROOT / "examples" / f"return42-{arch}.nas2").read_bytes())
+            program = execute(packer, mode + payload)
+            assert program == execute(packer, mode + payload)
+            verify_image(target, program, payload)
+            path = materialize(output / name, program)
+            if target == "x86_64-linux":
+                assert run(path) == (42, b"")
+            for n in (4, 492, 496, 512, 4096, 65500):
+                body = b"\xc3" * n
+                verify_image(target, execute(packer, mode + body), body)
+        print("Crystal: native bootstrap, ELF/PE structure, bounds, deterministic builds, Linux execution passed")
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--output", type=Path)
+    parser.add_argument("--execute", choices=TARGETS)
+    args = parser.parse_args()
+    if args.execute:
+        assert args.output is not None
+        path = args.output / TARGETS[args.execute][2]
+        path.chmod(0o755)
+        assert run(path) == (42, b"")
+        print(args.execute, "native generated executable returned 42")
+    elif args.output:
+        build(args.output)
+    else:
+        with tempfile.TemporaryDirectory() as temp:
+            build(Path(temp))
+
+
+if __name__ == "__main__":
+    main()

@@ -50,3 +50,39 @@ jobs:
           as --64 -o /tmp/g1c.o genesis/nas2/x86_64-linux.S
           objcopy -O binary -j .text /tmp/g1c.o /tmp/g1c-audit
           python -c "from pathlib import Path; assert Path('/tmp/g1c-audit').read_bytes() == bytes.fromhex(Path('genesis/nas2/x86_64-linux.hex').read_text())"
+      - name: G1d.1 native Crystal packer and executable generation
+        if: matrix.target == 'x86_64-linux'
+        run: python tests/test_g1d.py --output /tmp/crystal-output
+      - name: G1d.1 independent assembler audit
+        if: matrix.target == 'x86_64-linux'
+        run: |
+          as --64 -o /tmp/crystal.o crystal/formats/x86_64-linux.S
+          objcopy -O binary -j .text /tmp/crystal.o /tmp/crystal-audit
+          python -c "from pathlib import Path; assert Path('/tmp/crystal-audit').read_bytes() == bytes.fromhex(Path('crystal/formats/x86_64-linux.hex').read_text())"
+      - name: Upload generated cross-target programs
+        if: matrix.target == 'x86_64-linux'
+        uses: actions/upload-artifact@v4
+        with:
+          name: crystal-generated
+          path: /tmp/crystal-output/
+  crystal-native:
+    needs: seed
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04-arm
+            target: aarch64-linux
+          - runner: windows-2022
+            target: x86_64-windows
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: crystal-generated
+          path: crystal-output
+      - run: python tests/test_g1d.py --output crystal-output --execute ${{ matrix.target }}

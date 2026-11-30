@@ -2,7 +2,7 @@
 
 Spacetime Dataflow Ownership — экспериментальный системный язык с конечной памятью, причинным временем и самохостингом.
 
-**Статус:** спецификация, Genesis G0/G1a/G1b/G1c и эталонная модель SEC; полноценный компилятор ещё не реализован.
+**Статус:** спецификация, Genesis G0/G1a/G1b/G1c/G1d.1 и эталонная модель SEC; полноценный компилятор ещё не реализован.
 
 - [Архитектура 1D–8D → 0D](ARCHITECTURE.md)
 - [Genesis: bootstrap и самохостинг](docs/GENESIS.md)
@@ -11,6 +11,7 @@ Spacetime Dataflow Ownership — экспериментальный систем
 - [G1a: нативный ассемблер меток](genesis/assembler/README.md)
 - [G1b: именованные метки и мнемоники NAS1](genesis/nas1/README.md)
 - [G1c: регистры и операнды NAS2](genesis/nas2/README.md)
+- [G1d.1: нативный генератор ELF/PE](crystal/formats/README.md)
 - [SEC: пространственно-временные классы эквивалентности](docs/SEC.md)
 - [Пример SEC](examples/semantic_resonance.nir)
 - [Пример предлагаемого синтаксиса](examples/adaptive_sensor.nir)
