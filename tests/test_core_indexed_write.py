@@ -182,6 +182,7 @@ writer:
 .incbin "{folder/'writer.bin'}"
 expected:
 .incbin "{folder/'expected.bin'}"
+.balign 4,0
 """
     else:
         init=("mov rbx,rsi\nmov rdi,rbx\nmov esi,"+str(index)+"\nmov edx,"+str(value)) if mode==b"x" else ("mov rbx,rdx\nmov rcx,rbx\nmov edx,"+str(index)+"\nmov r8d,"+str(value))

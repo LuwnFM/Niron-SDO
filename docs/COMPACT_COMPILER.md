@@ -5,14 +5,14 @@
 для обязательного native-инструментария, компилятора, опционального синтезатора,
 сгенерированного приложения и peak memory (включая таблицы, stack и runtime).
 
-## Ориентиры (изучены 2026-11-30, не зависимости)
+## Технические ориентиры (не зависимости)
 
 - [QBE](https://c9x.me/compile/): компактный SSA backend, выбор оптимизаций по
   эффекту на размер/производительность; заявленная цель 70% производительности
   промышленных компиляторов в 10% кода. Не гарантия для Niron.
 - [TinyCC](https://bellard.org/tcc/tcc-doc.html): интеграция ассемблера и
   линковщика; [исторический размер около 100 KB](https://textsynth.org/tcc/)
-  для x86. Не заимствуем C, malloc или его упрощённую модель безопасности.
+  для x86. C, malloc и модель безопасности этого компилятора не являются основой Niron.
 - [Stage0](https://github.com/oriansj/stage0-posix) и [GNU Mes](https://www.gnu.org/software/mes/manual/html_node/Full-Source-Bootstrap.html):
   небольшая доверенная база, проверяемые промежуточные стадии.
 - [Oberon compiler construction](https://www.projectoberon.net/wirth/CompilerConstruction/CompilerConstruction.pdf)
