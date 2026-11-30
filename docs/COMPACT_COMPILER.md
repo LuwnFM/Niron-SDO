@@ -101,3 +101,5 @@ Direct D1: 1040 B host, плюс 287 B к размеру D0 при выборе 
 T0: 518 B, 40 B явного стека включая вызов, потоковая bit packing. R0: 481 B, 65576 B явного стека включая вызов, closed u64 constant evaluation; example 19+23 сокращается до 6/8 B x64/ARM64. Не заменяет общий SEC. [Аудит индексов и Python](INDEX_ERASURE.md).
 
 Core V1: 630 B, 2088 B явного стека включая вызов. Конечный checker конфликтующих физических диапазонов одного packed topos, до 64 событий, без runtime metadata. Требуется интеграция с V0 и проверенным lowering. История размеров ведётся в CHANGELOG.
+
+Layout G1d.6a compact revision 327 B (previous 361 B), same stack and checked protocol. V5 verifies reuse of initialized overlapping views; see MANIFEST_AUDIT.md for current scope. Prefer functional progress, no unsafe size tricks.

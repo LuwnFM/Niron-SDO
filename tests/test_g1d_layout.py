@@ -11,7 +11,7 @@ from test_g1d import ROOT, G, execute, materialize, hex_image, run
 
 MAX = (1 << 64) - 1
 FORMATS = {
-    "layout": (361, "fe380536ccacac4c61ea3ec3baad2c109a88abcf063d581cdab39575ec56f64e"),
+    "layout": (327, "d3627c3d808179eabe959d93fdd66acb26edee5255d32132a5a238b7514a0c37"),
     "stream_elf": (1396, "9ffdc49f4be6af89fe927fbb9e25bcaf684ae93bff374c6b717eb6f2416b2462"),
 }
 
@@ -62,7 +62,44 @@ def test_layout(tool):
         (words(MAX, MAX, 1, 0, 2), 3),
     ):
         assert run(tool, data)[0] == status
-    print("layout: 150000 records; alignment, capacity and u64 overflow passed")
+    # Independent status and exact provisional output oracle.
+    def reference(data):
+        if len(data)<8:
+            return 2,b""
+        budget=int.from_bytes(data[:8],"little")
+        cursor=0
+        out=bytearray()
+        for pos in range(8,len(data),16):
+            if len(data)-pos<16:
+                return 2,bytes(out)
+            size,a=struct.unpack_from("<QQ",data,pos)
+            if not a or a&(a-1):
+                return 2,bytes(out)
+            if cursor+a-1>MAX:
+                return 3,bytes(out)
+            offset=aligned(cursor,a)
+            cursor=offset+size
+            if cursor>min(MAX,budget):
+                return 3,bytes(out)
+            out.extend(words(offset))
+        return 0,bytes(out)+words(cursor)
+
+    rng=random.Random(42)
+    cases=[b"",words(0),words(MAX)]
+    for _ in range(2000):
+        budget=rng.choice([MAX,0,4096,rng.getrandbits(64)])
+        data=words(budget)+b"".join(words(
+            rng.choice([0,1,16,MAX,rng.getrandbits(64),rng.randrange(500)]),
+            rng.choice([0,3,1<<rng.randrange(64),rng.getrandbits(64)]))
+            for _ in range(rng.randrange(12)))
+        cases.append(data)
+        if rng.randrange(2):
+            cases.append(data[:rng.randrange(len(data))])
+    for data in cases:
+        assert run(tool,data)==reference(data)
+    with open("/dev/full","wb") as full:
+        assert sp.run([str(tool)],input=words(0),stdout=full).returncode==1
+    print("layout: 150000 records, 3010 differential cases, real write failure and overflow passed")
 
 
 def request(mode, budget, code, ro, data, bss):

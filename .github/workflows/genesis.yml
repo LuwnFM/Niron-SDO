@@ -107,6 +107,9 @@ jobs:
       - name: Core V4 structured ownership and split merge
         if: matrix.target == 'x86_64-linux'
         run: python tests/test_core_verify_split.py
+      - name: Core V5 causal reuse of packed views
+        if: matrix.target == 'x86_64-linux'
+        run: python tests/test_core_checked_alias.py
       - name: Upload generated cross-target programs
         if: matrix.target == 'x86_64-linux'
         uses: actions/upload-artifact@v4

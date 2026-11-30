@@ -14,13 +14,14 @@ image:
 entry:
     sub rsp,16
     xor r12d,r12d
-    mov edx,8
+    push 8
+    pop rdx
     call read_exact
     test eax,eax
     jz invalid
     mov r13,[rsp]
 next:
-    mov edx,16
+    mov dl,16
     call read_exact
     test eax,eax
     jz done
@@ -56,15 +57,15 @@ read_more:
     xor eax,eax
     xor edi,edi
     syscall
-    cmp rax,-4
+    cmp eax,-4
     je read_more
-    test rax,rax
+    test eax,eax
     js io_error
     jz eof
     add rsi,rax
     sub rdx,rax
     jnz read_more
-    mov eax,1
+    mov al,1
     ret
 eof:
     cmp rdx,r10
@@ -72,27 +73,27 @@ eof:
     ret
 write_word:
     lea rsi,[rsp+8]
-    mov edx,8
+    mov dl,8
 write_more:
-    mov eax,1
-    mov edi,1
+    mov dil,1
+    mov eax,edi
     syscall
-    cmp rax,-4
+    cmp eax,-4
     je write_more
-    test rax,rax
+    test eax,eax
     jle io_error
     add rsi,rax
     sub rdx,rax
     jnz write_more
     ret
 invalid:
-    mov edi,2
+    mov dil,2
     jmp finish
 limit:
-    mov edi,3
+    mov dil,3
     jmp finish
 io_error:
-    mov edi,1
+    mov dil,1
 finish:
     mov eax,60
     syscall
