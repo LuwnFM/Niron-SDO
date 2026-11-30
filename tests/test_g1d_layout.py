@@ -119,12 +119,13 @@ def test_elf(tool, output):
                 assert run(path) == (42,b"")
         for bad,status in (
             (req[:-1],2),(req+b"\0",2),(req[:47],2),
-            (words(mode,budget,MAX,8,8,8),3),
+            (words(mode,budget,MAX-3,8,8,8),3),
             (words(mode,budget,4,8,MAX,1),3),
             (words(mode,budget,4,0,8,8),2),
             (words(0,budget,4,8,8,8),2),
         ):
-            assert run(tool,bad)[0] == status
+            actual = run(tool,bad)[0]
+            assert actual == status, (mode, len(bad), actual, status)
         # A genuine BSS-only region should start zero-filled.
         zero = bytes.fromhex("488b06c3" if mode == 120 else "200040f9c0035fd6")
         image = execute(tool,request(mode,budget,zero,b"\0",b"",8192))
