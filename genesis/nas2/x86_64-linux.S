@@ -138,6 +138,8 @@ ximm:
     mov ecx,8
     jmp emit
 arm:
+    cmp r15d,6
+    jae armcmp
     call areg
     or r10d,eax
     call comma
@@ -148,6 +150,19 @@ arm:
     or r10d,eax
     call comma
     cmp r15d,5
+    je armaddi
+    call areg
+    shl eax,16
+    or r10d,eax
+    cmp r8,r12
+    jne invalid
+    jmp armout
+armcmp:
+    call areg
+    shl eax,5
+    or r10d,eax
+    call comma
+    cmp r15d,7
     je armaddi
     call areg
     shl eax,16
@@ -340,6 +355,8 @@ ops:
     op "a64.movi:",4,0xd2800000
     op "a64.addi:",5,0x91000000
     op "a64.subi:",5,0xd1000000
+    op "a64.cmp:",6,0xeb00001f
+    op "a64.cmpi:",7,0xf100001f
     .byte 0
 digits: .ascii "0123456789abcdef"
 end:

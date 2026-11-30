@@ -101,8 +101,8 @@ def main():
         nas0 = materialize(folder / "nas0", execute(seed, (G / "assembler/x86_64-linux.hex").read_bytes()))
         nas1 = materialize(folder / "nas1", execute(seed, (G / "nas1/x86_64-linux.hex").read_bytes()))
         expected = execute(seed, (G / "nas2/x86_64-linux.hex").read_bytes())
-        assert len(expected) == 1360
-        assert hashlib.sha256(expected).hexdigest() == "b4c4641f80791f109c560d81ccc8d5f9ee2e22910c93d327421c59669a5e7d06"
+        assert len(expected) == 1443
+        assert hashlib.sha256(expected).hexdigest() == "62e23b0ed5bc719b704bd56d0c7641f2d4b413750c516820dccc2b0ebbb8c448"
         nas2 = materialize(folder / "nas2", expected)
         source = (G / "nas2/x86_64-linux.nas2").read_bytes()
         for generation in range(1, 4):

@@ -33,8 +33,8 @@ def main():
         seed = materialize(tmp / "seed", bytes.fromhex((G0 / "x86_64-linux.hex").read_text()))
         nas0 = materialize(tmp / "nas0", execute(seed, (G1 / "x86_64-linux.hex").read_bytes()))
         expected = execute(seed, (NAS1 / "x86_64-linux.hex").read_bytes())
-        assert len(expected) == 1076
-        assert hashlib.sha256(expected).hexdigest() == "0e589fc0bfdc68ebbf6725fdc928e8812486c4b091baf2480a49fb75d2b30cda"
+        assert len(expected) == 1344
+        assert hashlib.sha256(expected).hexdigest() == "418520102954cdb601da88ea631a51937ead481293433362df1827dd54d4dfc1"
         nas1 = materialize(tmp / "nas1", expected)
         source = (NAS1 / "x86_64-linux.nas1").read_bytes()
         for generation in range(1, 4):

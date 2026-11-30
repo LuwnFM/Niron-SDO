@@ -68,6 +68,11 @@ next:
     je arm_b
     cmp al,126
     je arm_bl
+    cmp al,71
+    jb raw_byte
+    cmp al,84
+    jbe arm_cond
+raw_byte:
     dec rbx
     call pair
     cmp r9d,65536
@@ -99,6 +104,11 @@ rel8:
 abs32:
     mov r8d,4
     jmp absolute
+arm_cond:
+    movzx r11d,al
+    sub r11d,71
+    or r11d,0x54000000
+    jmp arm_branch
 arm_b:
     mov r11d,0x14000000
     jmp arm_branch
@@ -119,7 +129,17 @@ arm_branch:
     sub eax,r9d
     # The 64 KiB output bound is within signed imm26 range.
     sar eax,2
+    cmp r11d,0x54000000
+    jb arm_imm26
+    cmp r11d,0x5400000d
+    ja arm_imm26
+    # 64 KiB image bound also fits signed imm19.
+    and eax,0x7ffff
+    shl eax,5
+    jmp arm_combine
+arm_imm26:
     and eax,0x03ffffff
+arm_combine:
     or eax,r11d
     jmp emit_reference
 reference:

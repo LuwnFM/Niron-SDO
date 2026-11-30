@@ -132,7 +132,10 @@ def main():
         memory = path.with_name(path.name.replace("return42", "memory42"))
         memory.chmod(0o755)
         assert run(memory) == (42, b"")
-        print(args.execute, "both generated executables returned 42")
+        loop = path.with_name(path.name.replace("return42", "loop42"))
+        loop.chmod(0o755)
+        assert run(loop) == (42, b"")
+        print(args.execute, "all three generated executables returned 42")
     elif args.output:
         build(args.output)
     else:

@@ -1,6 +1,6 @@
 # NAS2 / Genesis G1c — native operand encoding
 
-Native x86-64 Linux, 1360-byte ELF. NAS2 -> NAS1 -> NAS0 -> flat machine image.
+Native x86-64 Linux, 1443-byte ELF. NAS2 -> NAS1 -> NAS0 -> flat machine image.
 The initial machine image is materialized by G0; subsequent builds need no external
 assembler, linker or compiler. The readable .S audit source is not required by the bootstrap.
 
@@ -17,6 +17,7 @@ Immediate literals are fixed-width hexadecimal, case insensitive, without 0x.
 | x64.add / sub / xor / and / or / cmp:rD,rS | REX.W + opcode + ModRM |
 | x64.movi:rD,0123456789abcdef | MOVABS r64,imm64 (16 hex digits) |
 | a64.add / sub / xor / and / or:xD,xN,xM | ADD/SUB/EOR/AND/ORR shifted register, shift 0 |
+| a64.cmp:xN,xM / a64.cmpi:xN,fff | CMP register / imm12, updates NZCV |
 | a64.movi:xD,1234 | MOVZ imm16, shift 0 (4 digits) |
 | a64.addi / subi:xD,xN,fff | ADD/SUB immediate (3 digits, shift 0) |
 
@@ -41,10 +42,10 @@ chmod +x nas2
 cmp nas2 nas2-next
 ```
 
-Canonical NAS2 source uses 76 symbolic relocations and 37 register operations;
+Canonical NAS2 source uses 83 symbolic relocations and 38 register operations;
 remaining instructions, data and headers still include raw bytes.
 Independent local oracle checks: 1856 x86-64 encodings and 5084 AArch64 encodings.
 The AArch64 output is cross-encoding, not a native AArch64 host yet.
-SHA-256: b4c4641f80791f109c560d81ccc8d5f9ee2e22910c93d327421c59669a5e7d06.
+SHA-256: 62e23b0ed5bc719b704bd56d0c7641f2d4b413750c516820dccc2b0ebbb8c448.
 
-Subsequent stages: [NAS3 memory operands](../nas3/README.md) and [Crystal ELF/PE writer](../../crystal/formats/README.md). AArch64 B/BL are supported by NAS0/NAS1; still pending: conditional branch fields, Windows/AArch64 native assembler hosts, Core frontend. G1 is not complete.
+Subsequent stages: [NAS3 memory operands](../nas3/README.md) and [Crystal ELF/PE writer](../../crystal/formats/README.md). AArch64 B/BL/B.cond are supported by NAS0/NAS1; still pending: Windows/AArch64 native assembler hosts, Core frontend. G1 is not complete.

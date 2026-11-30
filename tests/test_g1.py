@@ -21,13 +21,13 @@ def main():
         seed.chmod(0o755)
         source_hex = (G1 / "x86_64-linux.hex").read_bytes()
         expected = bytes.fromhex(source_hex.decode("ascii"))
-        assert len(expected) == 741
+        assert len(expected) == 827
         assert run(seed, source_hex) == (0, expected)
         assembler = folder / "nas0"
         assembler.write_bytes(expected)
         assembler.chmod(0o755)
         source = (G1 / "x86_64-linux.nas0").read_bytes()
-        assert source.count(b"!") + source.count(b"%") == 66
+        assert source.count(b"!") + source.count(b"%") == 72
         current = assembler
         for generation in range(1, 4):
             code, actual = run(current, source)

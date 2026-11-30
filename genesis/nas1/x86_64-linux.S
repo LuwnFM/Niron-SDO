@@ -271,6 +271,28 @@ table:
     item "a64.svc0", "01 00 00 d4 "
     item "a64.b:", "", 94
     item "a64.bl:", "", 126
+    item "a64.b.eq:", "", 71
+    item "a64.b.ne:", "", 72
+    item "a64.b.hs:", "", 73
+    item "a64.b.lo:", "", 74
+    item "a64.b.mi:", "", 75
+    item "a64.b.pl:", "", 76
+    item "a64.b.vs:", "", 77
+    item "a64.b.vc:", "", 78
+    item "a64.b.hi:", "", 79
+    item "a64.b.ls:", "", 80
+    item "a64.b.ge:", "", 81
+    item "a64.b.lt:", "", 82
+    item "a64.b.gt:", "", 83
+    item "a64.b.le:", "", 84
+    item "jb:", "0f 82 ", 37
+    item "jae:", "0f 83 ", 37
+    item "jbe:", "0f 86 ", 37
+    item "ja:", "0f 87 ", 37
+    item "jl:", "0f 8c ", 37
+    item "jge:", "0f 8d ", 37
+    item "jle:", "0f 8e ", 37
+    item "jg:", "0f 8f ", 37
     item ":", "", 64
     item "%", "", 37
     item "!", "", 33
