@@ -37,3 +37,5 @@
 - Связывание сертификатов с реальными операциями при lowering, bounded streams.
 - Символы, расширенные релокации, PE layout, PIE/ASLR и native hosts.
 - Frontend Core, самохостинг и интеграция всех уровней 1D–8D → 0D.
+
+- Genesis Fusion integration fixture: pinned P0/L1/L0, native D1 callee, actual Crystal streaming ELF, cross-module ABS64/REL32/ARM BL and >64 KiB images; x64 and ARM64 execution checks. General verified module emitter remains pending.

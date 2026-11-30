@@ -1,6 +1,6 @@
 # Standalone upstream
 
-Canonical standalone repository: https://github.com/LuwnFM/Niron-Genesis
+Canonical standalone repository: https://github.com/luwn-dev/Niron-Genesis
 
 Imported revision: `b16a07161edcf3b042fb8853b446dd00b9d72992`.
 
@@ -22,3 +22,7 @@ passed upstream differential and independent assembler CI at revision
 `optimized/`; the vendored default NAS images remain unchanged until a
 full downstream compact-profile regression is performed. The SIMD test
 fixture performance fix is also applied locally.
+
+## Optional Fusion subset
+
+The P0, L1 and L0 directories in `genesis/fusion/` are copied byte-for-byte from reviewed standalone Genesis revision `6d5b0388b6781dcca756fa8042b961cf3f7f172b` (PR #3, CI run 46407787017). This is an additive pinned subset, not an update to the preceding default NAS snapshot. No network or submodule needed. `tests/test_crystal_fusion.py` verifies G0/NAS0 reproduction, independent source audit and actual Crystal execution. P1 remains upstream pending separate review.
