@@ -83,6 +83,9 @@ jobs:
       - name: Crystal Direct D0 native binary IR lowering
         if: matrix.target == 'x86_64-linux'
         run: python tests/test_crystal_direct.py --output /tmp/crystal-output
+      - name: Crystal Direct D1 register cache and spill
+        if: matrix.target == 'x86_64-linux'
+        run: python tests/test_crystal_direct_reg.py --output /tmp/crystal-output
       - name: Upload generated cross-target programs
         if: matrix.target == 'x86_64-linux'
         uses: actions/upload-artifact@v4
@@ -115,3 +118,5 @@ jobs:
         run: python tests/test_g1d_layout.py --output crystal-output --execute-arm
       - name: Crystal Direct D0 native execution
         run: python tests/test_crystal_direct.py --output crystal-output --execute ${{ matrix.target }}
+      - name: Crystal Direct D1 native execution
+        run: python tests/test_crystal_direct_reg.py --output crystal-output --execute ${{ matrix.target }}
