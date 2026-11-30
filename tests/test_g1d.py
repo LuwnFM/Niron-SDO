@@ -129,7 +129,10 @@ def main():
         path = args.output / TARGETS[args.execute][2]
         path.chmod(0o755)
         assert run(path) == (42, b"")
-        print(args.execute, "native generated executable returned 42")
+        memory = path.with_name(path.name.replace("return42", "memory42"))
+        memory.chmod(0o755)
+        assert run(memory) == (42, b"")
+        print(args.execute, "both generated executables returned 42")
     elif args.output:
         build(args.output)
     else:

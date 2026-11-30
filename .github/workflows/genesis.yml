@@ -59,6 +59,15 @@ jobs:
           as --64 -o /tmp/crystal.o crystal/formats/x86_64-linux.S
           objcopy -O binary -j .text /tmp/crystal.o /tmp/crystal-audit
           python -c "from pathlib import Path; assert Path('/tmp/crystal-audit').read_bytes() == bytes.fromhex(Path('crystal/formats/x86_64-linux.hex').read_text())"
+      - name: G1d.2 memory encodings and native bootstrap
+        if: matrix.target == 'x86_64-linux'
+        run: python tests/test_g1d_memory.py --output /tmp/crystal-output
+      - name: G1d.2 independent assembler audit
+        if: matrix.target == 'x86_64-linux'
+        run: |
+          as --64 -o /tmp/nas3.o genesis/nas3/x86_64-linux.S
+          objcopy -O binary -j .text /tmp/nas3.o /tmp/nas3-audit
+          python -c "from pathlib import Path; assert Path('/tmp/nas3-audit').read_bytes() == bytes.fromhex(Path('genesis/nas3/x86_64-linux.hex').read_text())"
       - name: Upload generated cross-target programs
         if: matrix.target == 'x86_64-linux'
         uses: actions/upload-artifact@v4

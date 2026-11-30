@@ -1,0 +1,8 @@
+# Store/reload 42 using a 16-byte aligned stack slot.
+ff 43 00 d1
+a64.movi:x0,002a
+a64.st:x0,sp,0000
+a64.xor:x0,x0,x0
+a64.ld:x0,sp,0000
+ff 43 00 91
+a64.ret
