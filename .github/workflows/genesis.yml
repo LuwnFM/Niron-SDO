@@ -32,3 +32,12 @@ jobs:
           as --64 -o /tmp/g1.o genesis/assembler/x86_64-linux.S
           objcopy -O binary -j .text /tmp/g1.o /tmp/g1-audit
           python -c "from pathlib import Path; assert Path('/tmp/g1-audit').read_bytes() == bytes.fromhex(Path('genesis/assembler/x86_64-linux.hex').read_text())"
+      - name: G1b native named-symbol bootstrap
+        if: matrix.target == 'x86_64-linux'
+        run: python tests/test_g1b.py
+      - name: G1b independent assembler audit
+        if: matrix.target == 'x86_64-linux'
+        run: |
+          as --64 -o /tmp/g1b.o genesis/nas1/x86_64-linux.S
+          objcopy -O binary -j .text /tmp/g1b.o /tmp/g1b-audit
+          python -c "from pathlib import Path; assert Path('/tmp/g1b-audit').read_bytes() == bytes.fromhex(Path('genesis/nas1/x86_64-linux.hex').read_text())"
