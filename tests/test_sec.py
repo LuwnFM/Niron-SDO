@@ -67,6 +67,15 @@ class SEC(unittest.TestCase):
         self.assertEqual(guarded_evaluate(a, b, guard, {("x", 0): 3}), (9, 6, 2))
         self.assertEqual(conditional_proof(a, b, {("x", 0): (0, 3)}), "R3")
 
+    def test_guard_snapshot_and_types(self):
+        a = Node("a", ("mul", X, X), 8, 0, 1)
+        b = Node("b", ("mul", X, C(2)), 8, 0, 1)
+        for domain in ([0, False], [0, "2"], iter([0, 2]), [0, 2] * 2049):
+            guard = {("x", 0): domain}
+            self.assertEqual(conditional_proof(a, b, guard), "R3")
+        self.assertEqual(guarded_evaluate(a, b, {("x", 0): [0, False]}, {("x", 0): 3}), (9, 6, 2))
+        self.assertEqual(guarded_evaluate(a, b, {("x", 0): [0, 2]}, {("x", 0): 2}), (4, 4, 1))
+
     def test_proof_limit(self):
         a = Node("a", ("add", X, Y), 64, 0, 1)
         b = Node("b", X, 64, 0, 1)

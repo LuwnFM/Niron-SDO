@@ -74,6 +74,9 @@ jobs:
       - name: G1d.5 native static image writer and ABS64
         if: matrix.target == 'x86_64-linux'
         run: python tests/test_g1d_static.py --output /tmp/crystal-output
+      - name: G1d.6 native streaming layout and ELF
+        if: matrix.target == 'x86_64-linux'
+        run: python tests/test_g1d_layout.py --output /tmp/crystal-output
       - name: Upload generated cross-target programs
         if: matrix.target == 'x86_64-linux'
         uses: actions/upload-artifact@v4
@@ -101,3 +104,6 @@ jobs:
           name: crystal-generated
           path: crystal-output
       - run: python tests/test_g1d.py --output crystal-output --execute ${{ matrix.target }}
+      - name: G1d.6 native ARM64 streaming ELF
+        if: matrix.target == 'aarch64-linux'
+        run: python tests/test_g1d_layout.py --output crystal-output --execute-arm

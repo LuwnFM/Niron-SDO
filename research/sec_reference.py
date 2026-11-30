@@ -205,6 +205,25 @@ def plan(nodes, budget, hypotheses=()):
             "before_peak": initial, "after_peak": current}
 
 
+def freeze_guard(guard, limit):
+    """Snapshot bounded concrete domains; reject ambiguous values before dedup."""
+    if type(limit) is not int or limit < 1 or type(guard) is not dict:
+        return None
+    if not guard or len(guard) > limit:
+        return None
+    frozen = {}
+    for key, values in guard.items():
+        if type(values) not in (tuple, list, set, frozenset):
+            return None
+        if not values or len(values) > limit:
+            return None
+        snapshot = tuple(values)
+        if not snapshot or len(snapshot) > limit or any(type(v) is not int for v in snapshot):
+            return None
+        frozen[key] = tuple(sorted(set(snapshot)))
+    return frozen
+
+
 def conditional_proof(a, b, guard, limit=4096):
     """R2 only when a finite exhaustive proof succeeds; otherwise no rewrite.
 
@@ -216,6 +235,7 @@ def conditional_proof(a, b, guard, limit=4096):
             or a.requires != b.requires or a.start != b.start):
         return "R3"
     keys = sorted(variables(a.expr) | variables(b.expr))
+    guard = freeze_guard(guard, limit)
     if not guard or not set(guard) <= set(keys):
         return "R3"
     mask = (1 << a.bits) - 1
@@ -241,6 +261,7 @@ def conditional_proof(a, b, guard, limit=4096):
 
 def guarded_evaluate(a, b, guard, env):
     """Reference guarded dispatch: proof first, check guard, otherwise compute both."""
+    guard = freeze_guard(guard, 4096)
     marker = conditional_proof(a, b, guard)
     if marker == "R2" and all(env[k] in values for k, values in guard.items()):
         # Validate all inputs even if one candidate will be removed.
