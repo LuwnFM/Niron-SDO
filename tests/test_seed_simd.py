@@ -28,7 +28,7 @@ def main():
         rng=random.Random(42)
         for n in (0,1,7,8,15,16,17,4095,4096,4097,16384,1048576):
             raw=rng.randbytes(n)
-            for data in (raw.hex().encode(),raw.hex().upper().encode(),b"0 # comment\n"+raw.hex().encode()+b"1",b" ".join(raw.hex().encode()[i:i+2] for i in range(0,n*2,2))):
+            for data in (raw.hex().encode(),raw.hex().upper().encode(),b"0 # comment\n"+raw.hex().encode()+b"1",raw.hex(" ").encode()):
                 assert run(simd,data)==reference(data)
         for path in (ROOT/"genesis").rglob("*.hex"):
             assert execute(simd,path.read_bytes())==execute(seed,path.read_bytes())

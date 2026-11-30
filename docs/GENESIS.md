@@ -36,3 +36,5 @@ Core T1 (670 B): первый прямой динамический packed read 
 Optional G0 Fast: 344 B Linux x86-64, fixed 4096-byte in-place buffer; initial trusted G0 remains 255 B. Use Fast for bulk materialization after bootstrap. See genesis/fast/README.md for the I/O contract.
 
 Standalone upstream: [Niron Genesis](https://github.com/LuwnFM/Niron-Genesis). Current Minimal 250 B, Fast 319 B, optional SSE2 SIMD 628 B (Linux x64). The 331/255-byte historical seeds remain in upstream history/. Pinned vendor policy: [genesis/UPSTREAM.md](../genesis/UPSTREAM.md).
+
+Standalone Genesis now has optional compact NAS profiles (805/1335/1382/1179 B; 4951 B with Minimal). Upstream CI verified exact outputs, native reproduction and independent ISA oracles. The Niron-SDO default remains the pinned 5077 B chain pending full downstream compact-profile validation.
