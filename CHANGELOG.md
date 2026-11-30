@@ -39,3 +39,5 @@
 - Frontend Core, самохостинг и интеграция всех уровней 1D–8D → 0D.
 
 - Genesis Fusion integration fixture: pinned P0/L1/L0, native D1 callee, actual Crystal streaming ELF, cross-module ABS64/REL32/ARM BL and >64 KiB images; x64 and ARM64 execution checks. General verified module emitter remains pending.
+
+- Crystal B0/E0: native 1816-byte fixed-base ELF bridge, D1 leaf module emission, checked manifest/section binding, pinned Genesis P1/P2 and transactional offline driver. Restricted x64/AArch64 ELF profile, not general verified IR lowering.
