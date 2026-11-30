@@ -60,3 +60,7 @@ echo $?
 [Технический указатель](docs/README.md) · [Архитектура](ARCHITECTURE.md) · [Рабочие цепочки](docs/TOOLCHAIN_PROFILES.md) · [Изменения](CHANGELOG.md) · [План](https://github.com/luwn-dev/.github/blob/main/ROADMAP.md).
 
 [Genesis](https://github.com/luwn-dev/Niron-Genesis) — самостоятельные bootstrap-инструменты, [Bootstrap](https://github.com/luwn-dev/Niron-Bootstrap) — воспроизводимая офлайн-сборка. Закреплённая копия genesis/ исключает обязательную сеть.
+
+## Лицензия
+
+[Apache License 2.0](LICENSE). Закреплённый код Genesis распространяется под той же лицензией ([копия](genesis/LICENSE)); добавление лицензии не меняет машинные исходники.

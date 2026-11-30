@@ -30,3 +30,5 @@ The P0, L1 and L0 directories in `genesis/fusion/` are copied byte-for-byte from
 ## Native index construction subset
 
 The `genesis/fusion/producer/indexed/` and `sort/` directories are pinned to standalone Genesis revision `4ad77572d8886bf023119edeefc92a513e475223` (PR #5, CI run 46411929279). P0/L1/L0 and the default NAS snapshot are unchanged. The native Binder regression audits canonical HEX/NAS0 and independent assembly for both index stages, with offline composition in `crystal/binder/compile.sh`.
+
+The Apache-2.0 license at `genesis/LICENSE` is a distribution overlay for the pinned Genesis source revisions; it does not change the recorded machine-image provenance.

@@ -18,8 +18,10 @@ jobs:
           persist-credentials: false
       - name: Reproduce release archives twice
         run: |
-          python3 release/build.py --out /tmp/one --revision "$GITHUB_SHA"
-          python3 release/build.py --out /tmp/two --revision "$GITHUB_SHA"
+          flags=
+          if test -f release/VERSION; then flags=--require-license; fi
+          python3 release/build.py --out /tmp/one --revision "$GITHUB_SHA" $flags
+          python3 release/build.py --out /tmp/two --revision "$GITHUB_SHA" $flags
           diff -r /tmp/one /tmp/two
           (cd /tmp/one && sha256sum -c SHA256SUMS)
   publish:
@@ -66,7 +68,7 @@ jobs:
           (cd dist && sha256sum -c SHA256SUMS)
       - name: Sign build provenance
         if: steps.version.outputs.enabled == 'true'
-        uses: actions/attest@v4
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:
           subject-path: 'dist/*'
       - name: Publish prerelease
