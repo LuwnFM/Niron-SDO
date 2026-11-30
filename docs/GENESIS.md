@@ -32,3 +32,5 @@ G0 не требует написания всего компилятора вр
 [Crystal Direct D1](../crystal/direct_reg/README.md) — 1040 B, три регистровых слота и проверяемый spill, компактные immediate; прежний D0 сохранён для регрессий. Бюджет ограничивает фактические байты стека, не число логических значений. General SSA allocation и SEC остаются следующими этапами.
 
 Core T1 (670 B): первый прямой динамический packed read с проверкой домена, размера и внешнего индекса. Общая привязка topos/ownership к IR остаётся следующим этапом. [Правила разработки](../AGENTS.md).
+
+Optional G0 Fast: 344 B Linux x86-64, fixed 4096-byte in-place buffer; initial trusted G0 remains 255 B. Use Fast for bulk materialization after bootstrap. See genesis/fast/README.md for the I/O contract.

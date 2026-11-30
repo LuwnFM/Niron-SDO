@@ -21,6 +21,9 @@ jobs:
         with:
           python-version: '3.12'
       - run: python tests/test_seed.py ${{ matrix.target }}
+      - name: G0 Fast buffered decoder regression
+        if: matrix.target == 'x86_64-linux'
+        run: python tests/test_seed_fast.py
       - name: SEC reference semantics
         run: python tests/test_sec.py
       - name: G1a bootstrap

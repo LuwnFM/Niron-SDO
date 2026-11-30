@@ -41,3 +41,7 @@ NAS/HEX остаются для воспроизводимого bootstrap и а
 lowering, I/O, cold/warm runs; буферизовать G0 только с явным учётом
 рабочей памяти и сохранением поведения при ошибках. Не жертвовать
 проверками ради скорости.
+
+## G0 Fast (implemented)
+
+[Fast](../genesis/fast/README.md) is a 344-byte ELF with a fixed 4096-byte in-place buffer. The original 255-byte seed remains available. Local medians for identical decoded data: 16 KiB 16.714 -> 0.434 ms (9 runs), 1 MiB 909.921 -> 8.101 ms (5 runs). Subprocess wall clock including pipe I/O; no universal speedup claim. Finite successful I/O streams preserve output and syntax status; read-ahead and I/O failure interleaving differ. Run `python tests/test_seed_fast.py --benchmark` for reproducible measurements; Python is an independent test harness only.
