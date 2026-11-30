@@ -24,3 +24,7 @@ G0 не требует написания всего компилятора вр
 ## Параллельная реализация semantic core
 
 [Core V0](../core/verify/README.md) — 706-байтный нативный checker конечного причинного сертификата: disjoint regions, acquire/access/release, bounds, explicit DAG dependencies. Это ограниченный проверяющий фрагмент 4D/6D, не завершение G2/G4. Доверенная привязка всех реальных операций к сертификату ещё не реализована.
+
+## Прямой машинный backend
+
+[Crystal Direct D0](../crystal/direct/README.md) — нативный 753-байтный генератор проверяемого замкнутого u64 IR. Обычная компиляция этого подмножества не требует NAS: бинарный IR → машинные байты → Crystal ELF/PE. NAS сохраняется для начальной воспроизводимой сборки и аудита. Это частичный backend, не полный G2; region certificates и source-to-IR validation ещё не интегрированы.

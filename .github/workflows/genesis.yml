@@ -80,6 +80,9 @@ jobs:
       - name: Core V0 native causal certificate checker
         if: matrix.target == 'x86_64-linux'
         run: python tests/test_core_verify.py
+      - name: Crystal Direct D0 native binary IR lowering
+        if: matrix.target == 'x86_64-linux'
+        run: python tests/test_crystal_direct.py --output /tmp/crystal-output
       - name: Upload generated cross-target programs
         if: matrix.target == 'x86_64-linux'
         uses: actions/upload-artifact@v4
@@ -110,3 +113,5 @@ jobs:
       - name: G1d.6 native ARM64 streaming ELF
         if: matrix.target == 'aarch64-linux'
         run: python tests/test_g1d_layout.py --output crystal-output --execute-arm
+      - name: Crystal Direct D0 native execution
+        run: python tests/test_crystal_direct.py --output crystal-output --execute ${{ matrix.target }}

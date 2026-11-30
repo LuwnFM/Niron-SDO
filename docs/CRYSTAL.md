@@ -39,3 +39,7 @@ Crystal IR → target legalization → instruction selection → register alloca
 Golden bytes, независимая дизассемблировка, граничные значения immediate и branch displacement, ABI-тесты, проверка секций/релокаций, выполнение контрольных программ, проверка статического бюджета и одинаковых результатов разных backend. Сторонние инструменты здесь являются тестовыми оракулами, не обязательными зависимостями компиляции.
 
 Документация: [Microsoft PE](https://learn.microsoft.com/en-us/windows/win32/debug/pe-format), [Windows x64 ABI](https://learn.microsoft.com/en-us/cpp/build/x64-calling-convention), [Windows ARM64 ABI](https://learn.microsoft.com/en-us/cpp/build/arm64-windows-abi-conventions), [Arm ABI](https://github.com/ARM-software/abi-aa).
+
+## Прямое бинарное кодирование
+
+[Crystal Direct D0](../crystal/direct/README.md) преобразует типизированный бинарный u64 IR сразу в машинный код x86-64/AArch64, без текстового NAS и повторного разбора. Доверенный Genesis остаётся путём воспроизведения самого инструментария. Компиляция D0 проверяет стек операций, бюджет явной памяти, завершение и границы буфера до выдачи кода. Общий backend обязан принимать только IR после проверок 4D/6D и учитывать все эффекты; D0 ограничен чистыми замкнутыми выражениями и не связан с сертификатами Core V0. Не считать порядок сериализации глобальным временем. Секции, ABI, релокации и платформенные форматы остаются задачей Crystal.
