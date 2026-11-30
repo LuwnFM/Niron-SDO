@@ -269,6 +269,8 @@ table:
     item "a64.ret", "c0 03 5f d6 "
     item "a64.nop", "1f 20 03 d5 "
     item "a64.svc0", "01 00 00 d4 "
+    item "a64.b:", "", 94
+    item "a64.bl:", "", 126
     item ":", "", 64
     item "%", "", 37
     item "!", "", 33

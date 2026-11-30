@@ -64,6 +64,10 @@ next:
     je rel8
     cmp al,38
     je abs32
+    cmp al,94
+    je arm_b
+    cmp al,126
+    je arm_bl
     dec rbx
     call pair
     cmp r9d,65536
@@ -95,6 +99,29 @@ rel8:
 abs32:
     mov r8d,4
     jmp absolute
+arm_b:
+    mov r11d,0x14000000
+    jmp arm_branch
+arm_bl:
+    mov r11d,0x94000000
+arm_branch:
+    mov r8d,4
+    test r9d,3
+    jnz invalid
+    call pair
+    test r10d,r10d
+    jz placeholder
+    mov eax,[r15+rax*4]
+    cmp eax,-1
+    je invalid
+    test eax,3
+    jnz invalid
+    sub eax,r9d
+    # The 64 KiB output bound is within signed imm26 range.
+    sar eax,2
+    and eax,0x03ffffff
+    or eax,r11d
+    jmp emit_reference
 reference:
     call pair
     test r10d,r10d

@@ -25,10 +25,16 @@ def verify_encodings(nas3, folder, arch):
             for i in range(31):
                 for j in range(32):
                     base = "sp" if j == 31 else f"x{j}"
-                    for off in (0, 8, 32760):
-                        tokens.append(f"{arch}.{op}:x{i},{base},{off:04x}")
-                        mnemonic = "ldr" if op == "ld" else "str"
+                    for off in (-256, -255, -128, -8, -1, 0, 1, 7, 8, 248, 255, 256, 32760):
+                        tokens.append(f"{arch}.{op}:x{i},{base},{off & 0xffff:04x}")
+                        scaled = off >= 0 and off % 8 == 0
+                        mnemonic = ("ldr" if op == "ld" else "str") if scaled else ("ldur" if op == "ld" else "stur")
                         asm.append(f"{mnemonic} x{i},[{base},#{off}]")
+    if arch == "a64":
+        for op in ("add", "sub"):
+            for off in range(0, 4096, 16):
+                tokens.append(f"a64.sp{op}:{off:03x}")
+                asm.append(f"{op} sp,sp,#{off}")
     for start in range(0, len(tokens), 500):
         f, obj, raw = (folder / x for x in ("memory.S", "memory.o", "memory.bin"))
         f.write_text((".intel_syntax noprefix\n" if arch == "x64" else "") +
@@ -54,8 +60,8 @@ def build(output):
         nas1 = materialize(folder / "nas1", execute(seed, (G / "nas1/x86_64-linux.hex").read_bytes()))
         nas2 = materialize(folder / "nas2", execute(seed, (G / "nas2/x86_64-linux.hex").read_bytes()))
         expected = execute(seed, (NAS3 / "x86_64-linux.hex").read_bytes())
-        assert len(expected) == 1057
-        assert hashlib.sha256(expected).hexdigest() == "1b2ba0f80cc95f6503a6b63d970739cbf62946bbb370d96d2da9952b32dfe4ef"
+        assert len(expected) == 1213
+        assert hashlib.sha256(expected).hexdigest() == "64dd7ffdf84421f49457d71fa3fe7f565dc838ab6280c41d17507a18c4ea05af"
         nas3 = materialize(folder / "nas3", expected)
 
         def assemble(data):
@@ -67,7 +73,7 @@ def build(output):
             assert actual == expected, (generation, len(actual))
             nas3 = materialize(folder / f"nas3-{generation}", actual)
         for data in ("x64.ld:r16,r0,00000000", "a64.st:x31,sp,0000",
-                     "a64.ld:x0,x31,0000", "a64.ld:x0,sp,0001", "a64.ld:x0,x1,8000",
+                     "a64.ld:x0,x31,0000", "a64.ld:x0,sp,0101", "a64.ld:x0,sp,feff", "a64.spadd:001", "a64.spsub:1000", "a64.ld:x0,x1,8000",
                      "x64.ld:r00,r1,00000000", "x64.ld:r0,r1,0",
                      "x64.ld:r0,r1,gggggggg", "x64.ld:"):
             assert run(nas3, data.encode()) == (2, b""), data

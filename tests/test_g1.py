@@ -21,13 +21,13 @@ def main():
         seed.chmod(0o755)
         source_hex = (G1 / "x86_64-linux.hex").read_bytes()
         expected = bytes.fromhex(source_hex.decode("ascii"))
-        assert len(expected) == 644
+        assert len(expected) == 741
         assert run(seed, source_hex) == (0, expected)
         assembler = folder / "nas0"
         assembler.write_bytes(expected)
         assembler.chmod(0o755)
         source = (G1 / "x86_64-linux.nas0").read_bytes()
-        assert source.count(b"!") + source.count(b"%") == 57
+        assert source.count(b"!") + source.count(b"%") == 66
         current = assembler
         for generation in range(1, 4):
             code, actual = run(current, source)
@@ -38,6 +38,11 @@ def main():
             current.chmod(0o755)
         cases = [
             (b"", 0, b""),
+            (b"@00 ^01 00000000 @01 ~00", 0, bytes.fromhex("02000014 00000000 feffff97")),
+            (b"@00 ^00", 0, bytes.fromhex("00000014")),
+            (b"^ff", 2, b""),
+            (b"00 ^00 @00", 2, b""),
+            (b"^00 00 @00", 2, b""),
             (b"@01 EB !02 AA @02 E9 %01 &02", 0, bytes.fromhex("eb01aae9f8ffffff03000000")),
             (b"@01 @01", 2, b""),
             (b"%ff", 2, b""),

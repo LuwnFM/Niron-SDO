@@ -33,14 +33,17 @@ def main():
         seed = materialize(tmp / "seed", bytes.fromhex((G0 / "x86_64-linux.hex").read_text()))
         nas0 = materialize(tmp / "nas0", execute(seed, (G1 / "x86_64-linux.hex").read_bytes()))
         expected = execute(seed, (NAS1 / "x86_64-linux.hex").read_bytes())
-        assert len(expected) == 1057
-        assert hashlib.sha256(expected).hexdigest() == "12c0c8e1e2fc59e7e78a76d856027e7b5c29f0129fcce7d37305530443219f3e"
+        assert len(expected) == 1076
+        assert hashlib.sha256(expected).hexdigest() == "0e589fc0bfdc68ebbf6725fdc928e8812486c4b091baf2480a49fb75d2b30cda"
         nas1 = materialize(tmp / "nas1", expected)
         source = (NAS1 / "x86_64-linux.nas1").read_bytes()
         for generation in range(1, 4):
             actual = execute(nas0, execute(nas1, source))
             assert actual == expected, (generation, len(actual))
             nas1 = materialize(tmp / f"nas1-{generation}", actual)
+        assert execute(nas0, execute(nas1, b":start a64.b:end a64.nop :end a64.bl:start")) == bytes.fromhex("02000014 1f2003d5 feffff97")
+        for bad in (b"a64.b:missing", b"00 a64.b:end :end", b"a64.b:end 00 :end"):
+            assert run(nas0, execute(nas1, bad)) == (2, b""), bad
         cases = [
             (b":start nop jmp8:end aa :end ret &start a64.ret", 0, b"@00 90 eb !01 aa @01 c3 &00 c0 03 5f d6 "),
             (b"jmp:future :future ret", 0, b"e9 %00 @00 c3 "),

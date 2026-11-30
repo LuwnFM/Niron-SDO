@@ -76,7 +76,30 @@ token:
     cmp eax,0x2e343661
     jne passthrough
     mov r15d,1
+    cmp r9,10
+    jb op
+    mov rax,[r8+2]
+    mov rdx,0x3a64646170732e34 # 4.spadd:
+    cmp rax,rdx
+    je sp_add
+    mov rdx,0x3a62757370732e34 # 4.spsub:
+    cmp rax,rdx
+    je sp_sub
     jmp op
+sp_add:
+    mov r10d,0x910003ff
+    jmp sp_adjust
+sp_sub:
+    mov r10d,0xd10003ff
+sp_adjust:
+    add r8,10
+    mov ecx,3
+    call hexnum
+    test eax,15
+    jnz invalid
+    shl eax,10
+    or eax,r10d
+    jmp arm_emit
 xop:
     xor r15d,r15d
 op:
@@ -146,8 +169,11 @@ xemit:
 arm:
     mov ecx,4
     call hexnum
+    movsx eax,ax
+    test eax,eax
+    js arm_unscaled
     test eax,7
-    jnz invalid
+    jnz arm_unscaled
     cmp eax,32760
     ja invalid
     shr eax,3
@@ -161,6 +187,23 @@ arm:
     jmp arm_emit
 arm_store:
     or eax,0xf9000000
+    jmp arm_emit
+arm_unscaled:
+    cmp eax,-256
+    jl invalid
+    cmp eax,255
+    jg invalid
+    and eax,0x1ff
+    shl eax,12
+    shl r9d,5
+    or eax,r9d
+    or eax,r11d
+    cmp r10d,0x8b
+    jne arm_unscaled_store
+    or eax,0xf8400000
+    jmp arm_emit
+arm_unscaled_store:
+    or eax,0xf8000000
 arm_emit:
     mov ecx,4
     call emit_bytes
