@@ -86,3 +86,5 @@ new SHA d3627c3d808179eabe959d93fdd66acb26edee5255d32132a5a238b7514a0c37.
 Prioritize integrated semantic IR, frontend, bounded streaming, 5D–8D
 and self-hosting over record-size micro-optimization. No global
 manifest compliance claimed before full integration.
+
+V5 compact revision: 1374 -> 1338 B, unchanged frame/ABI/protocol/payload. Byte state comparisons/writes for boolean fields and 32-bit tests of bounded syscall results; local old/new exact differential comparison on 5120 cases and boundary scenarios. V6 uses a causal first-fit allocator for single-lifetime private scratch objects, validates initialization of the observed element, and outputs a V5 plan checked again by the lowerer. General field typestate and unified CFG remain pending.

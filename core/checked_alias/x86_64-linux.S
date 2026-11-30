@@ -32,7 +32,7 @@ entry:
     cmp r14,64
     ja limit
     mov [rbx+3640],r12
-    mov qword ptr [rbx+3648],0 # read seen
+    mov byte ptr [rbx+3648],0 # read seen
     xor r15d,r15d
 regions:
     cmp r15,r12
@@ -138,7 +138,7 @@ state:
     jnz invalid
     cmp rdx,3
     jne release
-    cmp qword ptr [rdi+32],0
+    cmp byte ptr [rdi+32],0
     jne invalid
     # All overlapping domains must be inactive and their last operation
     # (a release if previously acquired) must be a strict causal ancestor.
@@ -153,7 +153,7 @@ check_alias:
     mov rax,[rdi+40]
     cmp [rsi],rax
     jae next_alias
-    cmp qword ptr [rsi+32],0
+    cmp byte ptr [rsi+32],0
     jne invalid
     mov rax,[rsi+24]
     test rax,rax
@@ -164,15 +164,15 @@ next_alias:
     add rsi,48
     dec rcx
     jnz check_alias
-    mov qword ptr [rdi+32],1
+    mov byte ptr [rdi+32],1
     jmp advance_event
 release:
-    cmp qword ptr [rdi+32],1
+    cmp byte ptr [rdi+32],1
     jne invalid
-    mov qword ptr [rdi+32],0
+    mov byte ptr [rdi+32],0
     jmp advance_event
 access:
-    cmp qword ptr [rdi+32],1
+    cmp byte ptr [rdi+32],1
     jne invalid
     cmp rcx,r9
     jne invalid
@@ -183,9 +183,9 @@ access:
     jne check_value
     test r11,r11
     jnz invalid
-    cmp qword ptr [rbx+3648],0
+    cmp byte ptr [rbx+3648],0
     jne invalid
-    mov qword ptr [rbx+3648],1
+    mov byte ptr [rbx+3648],1
     jmp emit_op
 check_value:
     cmp r13,64
@@ -269,14 +269,14 @@ advance_event:
     inc r15
     jmp next
 closed_regions:
-    cmp qword ptr [rbx+3648],1
+    cmp byte ptr [rbx+3648],1
     jne invalid
     xor ecx,ecx
 check_closed:
     cmp rcx,[rbx+3640]
     je finish_code
     imul rax,rcx,48
-    cmp qword ptr [rbx+544+rax],0
+    cmp byte ptr [rbx+544+rax],0
     jne invalid
     inc rcx
     jmp check_closed
@@ -294,21 +294,21 @@ eof:
     xor eax,eax
     xor edi,edi
     syscall
-    cmp rax,-4
+    cmp eax,-4
     je eof
-    test rax,rax
+    test eax,eax
     js io_error
     jnz invalid
     lea rsi,[rbx+3664]
     mov rdx,[rbx+7664]
     sub rdx,rsi
 write_all:
-    mov eax,1
     mov edi,1
+    mov eax,edi
     syscall
-    cmp rax,-4
+    cmp eax,-4
     je write_all
-    test rax,rax
+    test eax,eax
     jle io_error
     add rsi,rax
     sub rdx,rax
@@ -319,9 +319,9 @@ read_exact:
     xor eax,eax
     xor edi,edi
     syscall
-    cmp rax,-4
+    cmp eax,-4
     je read_exact
-    test rax,rax
+    test eax,eax
     js io_error
     jz invalid
     add rsi,rax

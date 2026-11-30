@@ -1,7 +1,7 @@
 # Core V5 — causal reuse of packed physical views
 
-Native x86-64 Linux ELF, 1374 bytes, SHA-256:
-f81904d4695529a8a554545c8d0130cf2612576b47a3f17d74feeaaec3a78a90.
+Native x86-64 Linux ELF, 1338 bytes, SHA-256:
+d461db42593a39bc29fdc9166d9961341f91ca2a42862aa8718c9841af7f2f3e.
 Explicit compiler frame 7672 bytes + 8-byte return address. No heap.
 Canonical NAS0 and hex reproduction, independent .S audit.
 
@@ -37,3 +37,5 @@ constant offsets and bit masks. Limits: 64 domains/events, 4096-byte
 arena, 4000-byte payload; reject beyond these prototype capacities.
 Exit 0 success, 1 I/O, 2 invalid, 3 capacity/overflow; output provisional
 until success.
+
+Compact revision: 36 bytes removed, no change to explicit stack, protocol, payload or error statuses. V6 (../causal_layout/) supplies a checked automatically placed plan for private scratch objects.

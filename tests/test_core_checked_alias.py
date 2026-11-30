@@ -120,8 +120,8 @@ def main():
         seed = materialize(folder/"seed", hex_image(G/"seed/x86_64-linux.hex"))
         nas0 = materialize(folder/"nas0", execute(seed, (G/"assembler/x86_64-linux.hex").read_bytes()))
         expected = execute(seed, V5.with_suffix(".hex").read_bytes())
-        assert len(expected) == 1374
-        assert hashlib.sha256(expected).hexdigest() == "f81904d4695529a8a554545c8d0130cf2612576b47a3f17d74feeaaec3a78a90"
+        assert len(expected) == 1338
+        assert hashlib.sha256(expected).hexdigest() == "d461db42593a39bc29fdc9166d9961341f91ca2a42862aa8718c9841af7f2f3e"
         assert execute(nas0, V5.with_suffix(".nas0").read_bytes()) == expected
         sp.run(["as", "--64", "-o", str(folder/"audit.o"), str(V5.with_suffix(".S"))], check=True)
         sp.run(["objcopy", "-O", "binary", "-j", ".text", str(folder/"audit.o"), str(folder/"audit")], check=True)
